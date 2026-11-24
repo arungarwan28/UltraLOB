@@ -35,6 +35,8 @@
   "_ul_replay_book_side",
   "_ul_replay_next_event",
   "_ul_replay_verify",
+  "_ul_feed_reset",
+  "_ul_feed_tick",
   "_ul_chaos_json",
   "_ul_chaos_all_json"
 ]

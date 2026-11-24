@@ -17,6 +17,7 @@ export type WorkerRequest =
   | { id: number; type: 'modify'; orderId: number; price: number; qty: number }
   | { id: number; type: 'hasOrder'; orderId: number }
   | { id: number; type: 'reset' }
+  | { id: number; type: 'feedControl'; speed: number }
   | { id: number; type: 'benchmark'; events: number; seed: number; workload: Workload }
   | {
       id: number;
@@ -44,8 +45,17 @@ export interface WorkerValueResponse {
   payload: unknown;
 }
 
+// The live feed pushes state on its own cadence. It carries id 0 because no
+// request is waiting for it; reply ids start at 1.
+export interface WorkerTickResponse {
+  id: 0;
+  type: 'tick';
+  payload: EngineState;
+}
+
 export type WorkerSuccess =
   | WorkerStateResponse
+  | WorkerTickResponse
   | { id: number; type: 'bench'; payload: BenchResult }
   | { id: number; type: 'replay'; payload: ReplayState }
   | { id: number; type: 'verify'; payload: VerifyResult }

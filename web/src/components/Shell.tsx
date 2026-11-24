@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { shortCrc } from '../lib/format';
+import { VENUE } from '../lib/venue';
 import type { EngineState } from '../lib/types';
 
 export type PageKey =
@@ -41,7 +42,7 @@ export function Shell({ page, onNavigate, state, error, children }: ShellProps) 
             <div className="leading-none">
               <div className="text-[15px] font-semibold tracking-tight text-chalk">UltraLOB</div>
               <div className="mt-1 text-[9px] uppercase tracking-[0.22em] text-fog/80">
-                engineering console
+                {VENUE.instrument} · simulated
               </div>
             </div>
           </div>

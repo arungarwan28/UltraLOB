@@ -46,6 +46,11 @@ unsigned long long ul_replay_generated();
 unsigned long long ul_replay_crc64();
 unsigned long long ul_replay_trades();
 int ul_replay_verify();
+void ul_feed_reset(unsigned seed, int workload_id, int mid_price_ticks, int half_spread_ticks,
+                   int mid_walk_pct, unsigned resting_target);
+int ul_feed_tick(unsigned events);
+unsigned long long ul_gaps();
+unsigned long long ul_duplicates();
 const char* ul_chaos_json(int scenario);
 const char* ul_chaos_all_json();
 }
@@ -140,6 +145,77 @@ TEST(WasBindings, ReplayCompareIsAnIndependentSecondRun) {
   EXPECT_EQ(ul_replay_verify(), 1);  // live and reference checksums agree
   const unsigned long long live = ul_out_u64()[0];
   EXPECT_EQ(live, ul_out_u64()[1]);
+}
+
+// The console feed must be reproducible: `feed_reset(seed)` followed by the same
+// number of ticks has to produce byte-identical state, or the CRC shown in the
+// header stops meaning anything.
+TEST(WasBindings, LiveFeedIsDeterministicFromItsSeed) {
+  ul_init(1);
+  ul_feed_reset(7, 0, 18'742, 30, 2, 2'000);
+  ASSERT_GE(ul_feed_tick(600), 0);
+  const unsigned long long crc = ul_crc64();
+  const unsigned long long trades = ul_trade_count();
+  const unsigned long long seq = ul_seq();
+  const unsigned long long active = ul_active_orders();
+  EXPECT_GE(seq, 600u);
+  EXPECT_GT(trades, 0u);
+  EXPECT_GT(ul_active_orders(), 0u);
+  ASSERT_GT(ul_best_bid(), 0.0);
+  ASSERT_GT(ul_best_ask(), 0.0);
+  EXPECT_GT(ul_best_bid(), 18'000.0);
+  EXPECT_LT(ul_best_ask(), 19'500.0);
+
+  ul_init(1);
+  ul_feed_reset(7, 0, 18'742, 30, 2, 2'000);
+  ASSERT_GE(ul_feed_tick(600), 0);
+  EXPECT_EQ(ul_crc64(), crc);
+  EXPECT_EQ(ul_trade_count(), trades);
+  EXPECT_EQ(ul_seq(), seq);
+  EXPECT_EQ(ul_active_orders(), active);
+}
+
+// Retiring quotes above the depth target is what keeps a 10 Hz console feed from
+// inflating the book without bound.
+TEST(WasBindings, LiveFeedKeepsRestingDepthNearItsTarget) {
+  ul_init(1);
+  ul_feed_reset(3, 0, 18'742, 30, 2, 400);
+  ul_feed_tick(2'000);
+  EXPECT_GT(ul_active_orders(), 0u);
+  EXPECT_LE(ul_active_orders(), 600u);
+  for (int i = 0; i < 40; ++i) {
+    ul_feed_tick(60);
+  }
+  EXPECT_LE(ul_active_orders(), 700u);
+  EXPECT_EQ(ul_gaps(), 0u);
+  EXPECT_EQ(ul_duplicates(), 0u);
+}
+
+// Feed events and ticket orders share one sequence, so the processor never sees
+// a gap or a duplicate when a user trades against a moving market.
+// The live feed occasionally cancels an order that already filled. Those are
+// stream artefacts, not operator errors, so they must not reach the counter the
+// terminal shows next to the ticket.
+TEST(WasBindings, FeedRejectionsDoNotCountAsOperatorRejections) {
+  ul_init(1);
+  ul_feed_reset(5, 0, 18'742, 30, 2, 400);
+  ul_feed_tick(2'000);
+  EXPECT_EQ(ul_rejected(), 0u);
+  EXPECT_EQ(ul_cancel(42), 0);  // a real operator reject
+  EXPECT_EQ(ul_rejected(), 1u);
+  EXPECT_GE(ul_feed_tick(600), 0);
+  EXPECT_EQ(ul_rejected(), 1u);
+}
+
+TEST(WasBindings, UserOrdersContinueTheLiveFeedSequence) {
+  ul_init(1);
+  ul_feed_reset(11, 0, 18'742, 30, 2, 2'000);
+  ul_feed_tick(300);
+  const unsigned long long before = ul_seq();
+  ASSERT_GT(ul_submit_limit(0, 18'600, 10), 0);
+  EXPECT_EQ(ul_seq(), before + 1);
+  EXPECT_EQ(ul_gaps(), 0u);
+  EXPECT_EQ(ul_duplicates(), 0u);
 }
 
 TEST(WasBindings, ChaosJsonIsParseableShape) {

@@ -58,6 +58,15 @@ export interface UltralobWasm {
   _ul_replay_book_side(side: number, maxLevels: number): number;
   _ul_replay_next_event(): number;
   _ul_replay_verify(): number;
+  _ul_feed_reset(
+    seed: number,
+    workload: number,
+    midPriceTicks: number,
+    halfSpreadTicks: number,
+    midWalkPct: number,
+    restingTarget: number,
+  ): void;
+  _ul_feed_tick(events: number): number;
   _ul_chaos_json(scenario: number): number;
   _ul_chaos_all_json(): number;
   HEAPU8: Uint8Array;
@@ -67,7 +76,9 @@ export interface UltralobWasm {
 }
 
 const LEVEL_LIMIT = 18;
-const TAPE_LIMIT = 40;
+// The engine keeps a 65,536-entry trade log; the console reads the most recent
+// 500 so the tape has history before the first manual order.
+const TAPE_LIMIT = 500;
 
 // WASM i64 values arrive as signed BigInt; checksums must be shown unsigned.
 const u64 = (value: bigint): string => BigInt.asUintN(64, value).toString();
@@ -136,6 +147,8 @@ export class UltralobEngine {
         qty: Number(this.wasm.HEAPU64[this.u64Ptr + i * 6 + 3]),
         takerSide: (Number(this.wasm.HEAPU64[this.u64Ptr + i * 6 + 5]) === 0 ? 0 : 1) as Side,
         seq: Number(this.wasm.HEAPU64[this.u64Ptr + i * 6 + 4]),
+        maker: Number(this.wasm.HEAPU64[this.u64Ptr + i * 6 + 1]),
+        taker: Number(this.wasm.HEAPU64[this.u64Ptr + i * 6 + 2]),
       });
     }
     return tape;
@@ -189,6 +202,28 @@ export class UltralobEngine {
       seed,
       ranAt: new Date().toISOString(),
     };
+  }
+
+  feedReset(
+    seed: number,
+    workload: Workload,
+    midPriceTicks: number,
+    halfSpreadTicks: number,
+    midWalkPct: number,
+    restingTarget: number,
+  ): void {
+    this.wasm._ul_feed_reset(
+      seed,
+      workload,
+      Math.round(midPriceTicks),
+      Math.round(halfSpreadTicks),
+      Math.round(midWalkPct),
+      Math.round(restingTarget),
+    );
+  }
+
+  feedTick(events: number): number {
+    return this.wasm._ul_feed_tick(Math.max(0, Math.round(events)));
   }
 
   replayBegin(events: number, seed: number, workload: Workload, gapPolicy: GapPolicy): void {

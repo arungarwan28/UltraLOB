@@ -17,6 +17,10 @@ export interface TradeRow {
   qty: number;
   takerSide: Side;
   seq: number;
+  // Order ids straight from the engine's trade buffer. The tape can tell an
+  // execution this tab caused (taker === our order id) from market flow.
+  maker: number;
+  taker: number;
 }
 
 export interface EngineState {

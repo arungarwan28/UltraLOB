@@ -22,6 +22,7 @@ export interface EngineClient {
   cancel: (orderId: number) => Promise<EngineState>;
   modify: (orderId: number, price: number, qty: number) => Promise<EngineState>;
   reset: () => Promise<void>;
+  feedControl: (speed: number) => Promise<EngineState>;
   refresh: () => Promise<void>;
 }
 
@@ -53,6 +54,12 @@ export function useEngine(): EngineClient {
 
     worker.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
       const message = event.data;
+      // The live feed pushes state on its own cadence and no request is waiting
+      // for it; reply ids start at 1.
+      if (message.type === 'tick') {
+        setState(message.payload);
+        return;
+      }
       const waiter = pending.current.get(message.id);
       pending.current.delete(message.id);
       if (message.type === 'error') {
@@ -145,9 +152,14 @@ export function useEngine(): EngineClient {
     await request<EngineState>({ type: 'reset' });
   }, [request]);
 
+  const feedControl = useCallback(
+    (speed: number) => request<EngineState>({ type: 'feedControl', speed }),
+    [request],
+  );
+
   const refresh = useCallback(async () => {
     await request<EngineState>({ type: 'snapshot' });
   }, [request]);
 
-  return { state, error, busy, request, submitLimit, submitMarket, cancel, modify, reset, refresh };
+  return { state, error, busy, request, submitLimit, submitMarket, cancel, modify, reset, feedControl, refresh };
 }

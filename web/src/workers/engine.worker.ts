@@ -3,22 +3,59 @@
 // marshals messages and copies flat buffers into JS objects.
 import createUltralobModule from '../wasm/ultralob.mjs';
 import { UltralobEngine, type UltralobWasm } from '../wasm/engine';
+import { FEED, OPENING_LIQUIDITY, OPEN_TICKS } from '../lib/venue';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
 let engine: UltralobEngine | null = null;
 let ready: Promise<UltralobEngine> | null = null;
+let feedTimer: ReturnType<typeof setInterval> | null = null;
+let feedSpeed = 1;
 
-// A deterministic starting book so the console opens on a live market instead of
-// an empty one. Still simulated data, still produced by the same C++ engine.
-function seedDemoBook(live: UltralobEngine): void {
-  const mid = 10000; // 100.00 in ticks
-  for (let level = 0; level < 5; level += 1) {
-    for (let slice = 0; slice < 2; slice += 1) {
-      const size = 30 + level * 20 + slice * 25;
-      live.submitLimit(0, mid - 1 - level * 5, size);
-      live.submitLimit(1, mid + 1 + level * 5, size);
-    }
+// Standing liquidity around the touch. A uniform generator produces a very even
+// ladder; real books have a depth profile, so the venue spec adds a few blocks
+// of descending size at irregular distances.
+function seedOpeningLiquidity(live: UltralobEngine): void {
+  const book = live.snapshot();
+  const reference = book.bestAsk > 0 ? book.bestAsk : OPEN_TICKS + 1;
+  for (const order of OPENING_LIQUIDITY) {
+    const price =
+      order.side === 0 ? reference - 1 - order.offsetTicks : reference + order.offsetTicks;
+    live.submitLimit(order.side, price, order.qty);
   }
+}
+
+// The market exists before the first click: prime the feed so the book and the
+// tape are populated at first paint, then keep ticking.
+function openMarket(live: UltralobEngine): void {
+  live.feedReset(
+    FEED.seed,
+    FEED.workload,
+    OPEN_TICKS,
+    FEED.halfSpreadTicks,
+    FEED.midWalkPct,
+    FEED.targetRestingOrders,
+  );
+  live.feedTick(FEED.primeEvents);
+  seedOpeningLiquidity(live);
+}
+
+function stopFeed(): void {
+  if (feedTimer !== null) {
+    clearInterval(feedTimer);
+    feedTimer = null;
+  }
+}
+
+function startFeed(live: UltralobEngine): void {
+  stopFeed();
+  if (feedSpeed === 0) return;
+  feedTimer = setInterval(() => {
+    // Only the event count is computed per frame; the engine itself decides
+    // which events those are, deterministically, from the feed seed.
+    const events = Math.max(1, Math.round(FEED.eventsPerTick * feedSpeed));
+    live.feedTick(events);
+    reply({ id: 0, type: 'tick', payload: live.snapshot() });
+  }, FEED.tickMs);
 }
 
 function load(): Promise<UltralobEngine> {
@@ -27,7 +64,8 @@ function load(): Promise<UltralobEngine> {
     locateFile: (path: string) => `${import.meta.env.BASE_URL}wasm/${path}`,
   }).then((module) => {
     engine = new UltralobEngine(module as unknown as UltralobWasm);
-    seedDemoBook(engine);
+    openMarket(engine);
+    startFeed(engine);
     return engine;
   });
   // Do not poison the worker after a transient load failure: clear the cached
@@ -74,12 +112,22 @@ async function handle(request: WorkerRequest): Promise<void> {
         reply({
           id: request.id,
           type: 'value',
-          payload: { exists: live.hasOrder(request.orderId), remaining: live.orderRemaining(request.orderId) },
+          payload: {
+            exists: live.hasOrder(request.orderId),
+            remaining: live.orderRemaining(request.orderId),
+          },
         });
+        return;
+      case 'feedControl':
+        feedSpeed = Math.max(FEED.minSpeed, Math.min(FEED.maxSpeed, Math.round(request.speed)));
+        startFeed(live);
+        reply({ id: request.id, type: 'state', payload: live.snapshot() });
         return;
       case 'reset':
         live.reset();
-        seedDemoBook(live);
+        feedSpeed = 1;
+        openMarket(live);
+        startFeed(live);
         reply({ id: request.id, type: 'state', payload: live.snapshot() });
         return;
       case 'benchmark':

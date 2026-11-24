@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Panel, StatTile } from '../components/Panel';
 import { OrderBookLadder } from '../components/OrderBookLadder';
 import { OrderTicket } from '../components/OrderTicket';
@@ -18,7 +18,8 @@ interface SessionOrder {
 export function TerminalPage({ engine }: { engine: EngineClient }) {
   const state = engine.state;
   const [sessionOrders, setSessionOrders] = useState<SessionOrder[]>([]);
-  const [seeding, setSeeding] = useState(false);
+  const [feedSpeed, setFeedSpeed] = useState(1);
+  const lastPollRef = useRef(0);
   const [quoted, setQuoted] = useState<{ ticks: number; nonce: number } | null>(null);
 
   const submitLimit = async (side: Side, price: number, qty: number) => {
@@ -55,6 +56,11 @@ export function TerminalPage({ engine }: { engine: EngineClient }) {
   // engine filled or cancelled.
   useEffect(() => {
     if (!state || sessionOrders.length === 0) return;
+    // The feed pushes a frame every 100 ms; polling each tracked order at that
+    // rate would flood the worker for no visible benefit.
+    const now = Date.now();
+    if (now - lastPollRef.current < 250) return;
+    lastPollRef.current = now;
     let cancelled = false;
     void (async () => {
       const refreshed = await Promise.all(
@@ -80,23 +86,6 @@ export function TerminalPage({ engine }: { engine: EngineClient }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state?.seq]);
 
-  const seedBook = async () => {
-    setSeeding(true);
-    try {
-      const mids = [10000];
-      const mid = mids[0];
-      for (let level = 0; level < 6; level += 1) {
-        for (let slice = 0; slice < 2; slice += 1) {
-          await engine.submitLimit(0, mid - level * 5, 30 + level * 15 + slice * 20);
-          await engine.submitLimit(1, mid + 5 + level * 5, 30 + level * 15 + slice * 20);
-        }
-      }
-    } finally {
-      setSeeding(false);
-      await engine.refresh();
-    }
-  };
-
   const mid = state && state.bestBid > 0 && state.bestAsk > 0 ? (state.bestBid + state.bestAsk) / 2 : 0;
 
   return (
@@ -104,28 +93,19 @@ export function TerminalPage({ engine }: { engine: EngineClient }) {
       <div className="flex flex-col gap-4">
         <Panel
           title="Order entry"
-          hint="routes through the event processor"
+          hint="event processor"
           actions={
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => void seedBook()}
-                disabled={seeding}
-                className="rounded border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-fog transition-colors hover:border-mint/40 hover:text-mint disabled:opacity-50"
-              >
-                seed book
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  void engine.reset();
-                  setSessionOrders([]);
-                }}
-                className="rounded border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-fog transition-colors hover:border-ask/40 hover:text-ask"
-              >
-                reset
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void engine.reset();
+                setSessionOrders([]);
+                setFeedSpeed(1);
+              }}
+              className="rounded border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-fog transition-colors hover:border-ask/40 hover:text-ask"
+            >
+              reset
+            </button>
           }
         >
           <OrderTicket
@@ -140,7 +120,32 @@ export function TerminalPage({ engine }: { engine: EngineClient }) {
           />
         </Panel>
 
-        <Panel title="Engine" hint="live counters from C++ state">
+        <Panel
+          title="Engine"
+          hint="C++ state"
+          actions={
+            <div className="flex items-center gap-1">
+              <span className="mr-0.5 text-[9px] uppercase tracking-wider text-fog/60">feed</span>
+              {[0, 1, 4].map((speed) => (
+                <button
+                  key={speed}
+                  type="button"
+                  onClick={() => {
+                    setFeedSpeed(speed);
+                    void engine.feedControl(speed);
+                  }}
+                  className={
+                    feedSpeed === speed
+                      ? 'rounded border border-mint/50 bg-mint/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-mint'
+                      : 'rounded border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-fog transition-colors hover:border-mint/40 hover:text-mint'
+                  }
+                >
+                  {speed === 0 ? 'pause' : `${speed}×`}
+                </button>
+              ))}
+            </div>
+          }
+        >
           <div className="grid grid-cols-2 gap-2">
             <StatTile label="best bid" value={formatPrice(state?.bestBid ?? 0)} tone="bid" />
             <StatTile label="best ask" value={formatPrice(state?.bestAsk ?? 0)} tone="ask" />

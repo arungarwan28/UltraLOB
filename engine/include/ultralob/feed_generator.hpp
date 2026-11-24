@@ -37,6 +37,11 @@ struct FeedConfig {
   std::uint32_t pct_cancel = 26;
   std::uint32_t pct_modify = 9;
   std::uint32_t mid_walk = 2;     // max ticks the mid drifts per event
+  // Percent of events allowed to drift the mid. 0 keeps the historical
+  // behaviour (one drift attempt per event, one RNG draw). An interactive
+  // console runs hundreds of events per second, where that would move a price
+  // by dollars per second, so it uses a small percentage instead.
+  std::uint32_t mid_walk_pct = 0;
 };
 
 FeedConfig workload_config(Workload workload, std::uint64_t seed) noexcept;

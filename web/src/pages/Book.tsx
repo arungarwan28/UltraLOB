@@ -31,11 +31,15 @@ export function BookPage({ engine }: { engine: EngineClient }) {
   const runProbe = async () => {
     if (state === null) return;
     const quantity = Math.max(1, Math.floor(Number(probeQty)));
-    const before = state.tape[0]?.id ?? 0;
     const referencePrice = probeSide === 0 ? state.bestAsk : state.bestBid;
+    const seqAtSubmit = state.seq;
     const next = await engine.submitMarket(probeSide, quantity);
 
-    const newTrades = next.tape.filter((trade) => trade.id > before);
+    // The feed prints while the probe runs, so only count executions where this
+    // market order was the taker — the engine's trade buffer carries both ids.
+    const newTrades = next.tape.filter(
+      (trade) => trade.taker === next.lastOrderId && trade.seq > seqAtSubmit,
+    );
     const filled = newTrades.reduce((sum, trade) => sum + trade.qty, 0);
     const notional = newTrades.reduce((sum, trade) => sum + trade.price * trade.qty, 0);
     const averagePrice = filled === 0 ? 0 : notional / filled;

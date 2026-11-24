@@ -13,6 +13,7 @@
 //   benchmark     u64[0..]: events, trades, rejected, active orders, crc64,
 //                 elapsed ns, p50, p99, p99.9, p99.99, max, mean
 //                 f64[0] = end-to-end events/second, f64[1] = match ns/second
+#include <array>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -39,6 +40,36 @@ std::unique_ptr<EventProcessor> g_processor;
 
 std::unique_ptr<MatchingEngine> g_replay_engine;
 std::unique_ptr<ReplaySession> g_replay;
+
+// Interactive market feed: the same generator the benchmark, replay and parity
+// paths use, driven from the console instead of a batch run.
+std::unique_ptr<FeedGenerator> g_feed;
+
+// Quotes the feed has added recently. The generator only remembers orders at the
+// far edge of its spread (cancelling at the touch would distort the benchmark),
+// so at console rates the near levels would accumulate forever. Retiring a
+// proportional share of these keeps a stable resting depth and lets the touch
+// move. Ring contents are validated against the live book before cancelling, so
+// the churn never produces rejects.
+constexpr std::size_t kQuoteRing = 16384;
+std::array<OrderId, kQuoteRing> g_quotes{};
+std::size_t g_quote_head = 0;
+std::size_t g_quote_count = 0;
+std::size_t g_feed_target = 2000;
+std::uint64_t g_quote_rng = 0x2545F4914F6CDD1Dull;
+// Rejections caused by the generator itself (a cancel or modify that races a
+// fill). They are a property of the synthetic stream, not of the operator's
+// orders, so the console's rejected counter excludes them.
+std::uint64_t g_feed_rejects = 0;
+
+std::uint64_t quote_rand() noexcept {
+  std::uint64_t x = g_quote_rng;
+  x ^= x << 13;
+  x ^= x >> 7;
+  x ^= x << 17;
+  g_quote_rng = x;
+  return x;
+}
 
 // The exported accessor is declared `unsigned long long*` — the JS layer reads
 // 64-bit words through it. On LP64 Linux `uint64_t` is `unsigned long` (a
@@ -114,6 +145,10 @@ void ul_init(unsigned seed) {
   g_last_order_id = 0;
   g_last_status = 0;
   g_last_reject = 0;
+  g_feed.reset();
+  g_quote_head = 0;
+  g_quote_count = 0;
+  g_feed_rejects = 0;
 }
 
 unsigned long long* ul_out_u64() { return g_out_u64; }
@@ -252,7 +287,8 @@ unsigned long long ul_processed() {
 }
 unsigned long long ul_rejected() {
   ensure_engine();
-  return static_cast<unsigned long long>(g_processor->stats().engine_rejected);
+  const std::uint64_t total = g_processor->stats().engine_rejected;
+  return static_cast<unsigned long long>(total > g_feed_rejects ? total - g_feed_rejects : 0);
 }
 unsigned long long ul_duplicates() {
   ensure_engine();
@@ -394,6 +430,88 @@ int ul_replay_verify() {
   g_out_u64[1] = reference_crc;
   g_out_u64[2] = static_cast<std::uint64_t>(target);
   return live_crc == reference_crc ? 1 : 0;
+}
+
+// --- interactive market feed ----------------------------------------------
+// The venue parameters come from the console's spec (web/src/lib/venue.ts): the
+// native defaults are tuned for batch benchmarks, not for a display that ticks
+// ten times a second.
+void ul_feed_reset(unsigned seed, int workload_id, int mid_price_ticks, int half_spread_ticks,
+                   int mid_walk_pct, unsigned resting_target) {
+  ensure_engine();
+  const Workload workload = static_cast<Workload>(
+      workload_id < 0 ? 0 : (workload_id > 2 ? 2 : workload_id));
+  FeedConfig config = workload_config(workload, seed);
+  config.mid_price = static_cast<Price>(mid_price_ticks < static_cast<int>(Limits::kMinPriceTicks)
+                                            ? static_cast<Price>(Limits::kMinPriceTicks)
+                                            : static_cast<Price>(mid_price_ticks));
+  config.half_spread = static_cast<std::uint32_t>(half_spread_ticks < 1 ? 1 : half_spread_ticks);
+  config.mid_walk_pct = static_cast<std::uint32_t>(
+      mid_walk_pct < 0 ? 0 : (mid_walk_pct > 100 ? 100 : mid_walk_pct));
+  g_feed = std::make_unique<FeedGenerator>(config);
+  g_feed_target = resting_target;
+  g_quote_head = 0;
+  g_quote_count = 0;
+  g_quote_rng = 0x2545F4914F6CDD1Dull ^
+                (static_cast<std::uint64_t>(seed) * 0x9E3779B97F4A7C15ull);
+  if (g_quote_rng == 0) g_quote_rng = 1;
+}
+
+// Pull `events` generated events through the same EventProcessor as the order
+// ticket, so the live sequence, duplicate window and CRC stay one stream. Feed
+// events are renumbered onto the console's counters: the generator's own
+// sequence restarts with a new feed, which would look like a gap.
+int ul_feed_tick(unsigned events) {
+  if (!g_feed) return -1;
+  ensure_engine();
+
+  int last = 0;
+  for (unsigned i = 0; i < events; ++i) {
+    Event event = g_feed->next();
+    if (event.type == EventType::NewOrder && event.order_type == OrderType::Limit) {
+      g_quotes[g_quote_head] = event.order_id;
+      g_quote_head = (g_quote_head + 1) % kQuoteRing;
+      if (g_quote_count < kQuoteRing) ++g_quote_count;
+    }
+    event.seq = ++g_seq;
+    event.id = ++g_event_id;
+    event.ts = event.seq * 1000ull;
+    const ProcessOutcome outcome = g_processor->process(event);
+    last = static_cast<int>(outcome.status);
+    if (outcome.status == ProcessStatus::Rejected) ++g_feed_rejects;
+    if (outcome.status == ProcessStatus::Halted) break;
+  }
+
+  if (g_feed_target > 0 && g_quote_count > 0) {
+    const std::size_t active = g_engine->active_orders();
+    // A resting count pinned to the target would itself read as synthetic, so
+    // the band's upper edge moves: depth drifts up with new quotes and is
+    // trimmed back in steps.
+    const std::size_t ceiling = g_feed_target + (quote_rand() % (g_feed_target / 4 + 1));
+    if (active > ceiling) {
+      std::size_t to_retire = active - g_feed_target;
+      if (to_retire > events) to_retire = events;
+      // Most ring entries are stale (their order already filled or was pulled),
+      // so successful retires need far more attempts than the retire count.
+      const std::size_t attempts = to_retire * 24;
+      for (std::size_t attempt = 0, retired = 0;
+           attempt < attempts && retired < to_retire; ++attempt) {
+        const OrderId id = g_quotes[quote_rand() % g_quote_count];
+        if (id == kInvalidId || g_engine->find(id) == nullptr) continue;
+        Event cancel{};
+        cancel.type = EventType::CancelOrder;
+        cancel.order_id = id;
+        cancel.seq = ++g_seq;
+        cancel.id = ++g_event_id;
+        cancel.ts = cancel.seq * 1000ull;
+        const ProcessOutcome outcome = g_processor->process(cancel);
+        last = static_cast<int>(outcome.status);
+        if (outcome.status == ProcessStatus::Rejected) ++g_feed_rejects;
+        ++retired;
+      }
+    }
+  }
+  return last;
 }
 
 // --- reliability lab -------------------------------------------------------

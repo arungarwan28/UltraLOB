@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-11-24T17:44:09Z",
+  "harness": "benchmarks/compare_benchmarks.cpp",
+  "engine": "optimized",
+  "workload": "balanced",
+  "seed": 2024,
+  "environment": {
+    "cpu": "AMD EPYC 7003 (Milan)",
+    "logical_cores": 2,
+    "os": "Ubuntu 24.04.5 LTS",
+    "compiler": "13.3.0",
+    "clock": "std::chrono::steady_clock (CLOCK_MONOTONIC)",
+    "cpu_affinity": "not pinned (shared cloud runner)",
+    "warmup_events": 20000,
+    "peak_rss_scope": "whole process: includes the pre-generated feed and the implementation's live heap"
+  },
+  "runs": [
+    {"workload": "balanced", "events": 1000000, "seed": 2024, "repeat": 1, "elapsed_ms": 224.64, "events_per_second": 4451540, "matching_events_per_second": 5515191, "latency_ns": {"p50": 92, "p99": 526, "p99_9": 1031, "p99_99": 8215, "max": 32799, "mean": 144}, "heap_allocations": 0, "allocated_bytes": 0, "peak_rss_kb": 72732, "trades": 743317, "rejected": 61125, "active_orders": 33929, "depth_bid": 867, "depth_ask": 288, "crc64": "15894895422671397842", "trade_tail_crc": "14317136056535723516", "checkpoints": [{"events": 250000, "crc64": "12125468871101172000"}, {"events": 500000, "crc64": "5808426174055320248"}, {"events": 1000000, "crc64": "15894895422671397842"}]},
+    {"workload": "balanced", "events": 1000000, "seed": 2024, "repeat": 2, "elapsed_ms": 232.48, "events_per_second": 4301401, "matching_events_per_second": 5361287, "latency_ns": {"p50": 92, "p99": 529, "p99_9": 1032, "p99_99": 8223, "max": 524288, "mean": 148}, "heap_allocations": 0, "allocated_bytes": 0, "peak_rss_kb": 72732, "trades": 743317, "rejected": 61125, "active_orders": 33929, "depth_bid": 867, "depth_ask": 288, "crc64": "15894895422671397842", "trade_tail_crc": "14317136056535723516", "checkpoints": [{"events": 250000, "crc64": "12125468871101172000"}, {"events": 500000, "crc64": "5808426174055320248"}, {"events": 1000000, "crc64": "15894895422671397842"}]},
+    {"workload": "balanced", "events": 1000000, "seed": 2024, "repeat": 3, "elapsed_ms": 214.87, "events_per_second": 4653961, "matching_events_per_second": 5806870, "latency_ns": {"p50": 87, "p99": 525, "p99_9": 1030, "p99_99": 16384, "max": 131085, "mean": 137}, "heap_allocations": 0, "allocated_bytes": 0, "peak_rss_kb": 72732, "trades": 743317, "rejected": 61125, "active_orders": 33929, "depth_bid": 867, "depth_ask": 288, "crc64": "15894895422671397842", "trade_tail_crc": "14317136056535723516", "checkpoints": [{"events": 250000, "crc64": "12125468871101172000"}, {"events": 500000, "crc64": "5808426174055320248"}, {"events": 1000000, "crc64": "15894895422671397842"}]}
+  ]
+}

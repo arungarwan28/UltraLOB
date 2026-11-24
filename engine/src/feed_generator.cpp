@@ -151,7 +151,10 @@ Event FeedGenerator::build_modify(Rng& rng) noexcept {
 Event FeedGenerator::next() noexcept {
   ++seq_;
 
-  if (config_.mid_walk > 0) {
+  // `mid_walk_pct == 0` must not consume an RNG draw: every existing workload
+  // relies on this branch being taken unconditionally.
+  if (config_.mid_walk > 0 &&
+      (config_.mid_walk_pct == 0 || rng_.below(100) < config_.mid_walk_pct)) {
     const Price span = static_cast<Price>(config_.mid_walk);
     const Price drift = static_cast<Price>(rng_.below(config_.mid_walk * 2 + 1)) - span;
     mid_ += drift;

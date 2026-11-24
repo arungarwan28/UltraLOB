@@ -1,4 +1,8 @@
-export const TICK = 100; // 1 tick = 1 cent
+// Ticks are the engine's unit; the multiplier that turns them into quote
+// currency lives in the venue spec, never in a component.
+import { TICK, LOT_SIZE } from './venue';
+
+export { TICK, LOT_SIZE };
 
 export function priceToUnits(ticks: number): number {
   return ticks / TICK;

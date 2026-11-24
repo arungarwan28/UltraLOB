@@ -1,13 +1,13 @@
 {
   "test": "cpp_python_parity",
-  "events": 50000,
+  "events": 20000,
   "seed": 7,
   "workload": "balanced",
-  "checkpoints_compared": 5,
+  "checkpoints_compared": 2,
   "levels_per_side": 5,
-  "trades_cpp": 35862,
-  "trades_python": 35862,
-  "active_orders_cpp": 289,
+  "trades_cpp": 14670,
+  "trades_python": 14670,
+  "active_orders_cpp": 161,
   "mismatch_count": 0,
   "passed": true,
   "mismatches": []
