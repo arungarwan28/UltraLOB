@@ -46,53 +46,51 @@ export function PerformancePage({ engine }: { engine: EngineClient }) {
         <div className="flex flex-col gap-4">
           <Panel title="Run benchmark" hint="executes inside the WASM worker">
             <div className="flex flex-col gap-3">
-              <label className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-fog">workload</span>
-                <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-ink p-1">
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] text-fog/70">workload</span>
+                <div className="grid grid-cols-3 gap-px border border-line bg-line">
                   {WORKLOADS.map((option) => (
                     <button
                       key={option.value}
                       type="button"
                       onClick={() => setWorkload(option.value)}
-                      className={`rounded-md px-1.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] ${
+                      className={`h-6 px-1 text-[10px] font-medium transition-colors ${
                         workload === option.value
-                          ? 'bg-panel-2 text-mint'
-                          : 'text-fog hover:text-mist'
+                          ? 'bg-panel-2 text-chalk'
+                          : 'bg-void text-fog hover:text-mist'
                       }`}
                     >
                       {option.label}
                     </button>
                   ))}
                 </div>
-              </label>
+              </div>
 
-              <label className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-fog">events</span>
-                <div className="grid grid-cols-4 gap-1 rounded-lg border border-line bg-ink p-1">
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] text-fog/70">events</span>
+                <div className="grid grid-cols-4 gap-px border border-line bg-line">
                   {EVENT_CHOICES.map((choice) => (
                     <button
                       key={choice}
                       type="button"
                       onClick={() => setEvents(choice)}
-                      className={`rounded-md px-1 py-1.5 text-[10px] font-semibold ${
-                        events === choice ? 'bg-panel-2 text-chalk' : 'text-fog hover:text-mist'
+                      className={`h-6 px-1 text-[10px] font-medium ${
+                        events === choice ? 'bg-panel-2 text-chalk' : 'bg-void text-fog hover:text-mist'
                       }`}
                     >
                       {compact(choice)}
                     </button>
                   ))}
                 </div>
-              </label>
+              </div>
 
               <label className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase tracking-[0.14em] text-fog">
-                  random seed (reproducibility)
-                </span>
+                <span className="text-[10px] text-fog/70">random seed (reproducibility)</span>
                 <input
                   value={seed}
                   onChange={(event) => setSeed(event.target.value)}
                   inputMode="numeric"
-                  className="num rounded-lg border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
+                  className="num rounded-none border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
                 />
               </label>
 
@@ -100,7 +98,7 @@ export function PerformancePage({ engine }: { engine: EngineClient }) {
                 type="button"
                 onClick={() => void run()}
                 disabled={running}
-                className={`rounded-lg px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
+                className={`rounded-none px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
                   running
                     ? 'bg-panel-2 text-fog'
                     : 'bg-mint/15 text-mint ring-1 ring-mint/40 hover:bg-mint/20'
@@ -126,7 +124,7 @@ export function PerformancePage({ engine }: { engine: EngineClient }) {
                 {runs.map((result, index) => (
                   <div
                     key={`${result.ranAt}-${index}`}
-                    className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-md border border-line-soft bg-ink/50 px-2 py-1.5 text-[11px]"
+                    className="grid grid-cols-[1fr_auto_auto] items-center gap-2 rounded-none border border-line-soft bg-ink/50 px-2 py-1.5 text-[11px]"
                   >
                     <span className="text-mist">
                       {WORKLOADS[result.workload].label} · {compact(result.events)}

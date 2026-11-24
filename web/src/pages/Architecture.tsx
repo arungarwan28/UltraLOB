@@ -114,7 +114,7 @@ export function ArchitecturePage() {
                     className="absolute left-[13px] top-7 h-[calc(100%-1.25rem)] w-px bg-line"
                   />
                 )}
-                <span className="num mt-0.5 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-md border border-line bg-ink text-[10px] text-mint">
+                <span className="num mt-0.5 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-none border border-line bg-ink text-[10px] text-mint">
                   {item.step}
                 </span>
                 <div className="min-w-0">
@@ -132,7 +132,7 @@ export function ArchitecturePage() {
         <div className="flex flex-col gap-4">
           <Panel title="Where the work happens">
             <div className="flex flex-col gap-3 text-[11px] leading-relaxed text-fog">
-              <div className="rounded-lg border border-mint/25 bg-mint/5 p-3">
+              <div className="rounded-none border border-mint/25 bg-mint/5 p-3">
                 <div className="mb-1 flex items-center gap-2">
                   <Badge tone="mint">browser</Badge>
                   <span className="text-[10px] uppercase tracking-[0.12em] text-fog">
@@ -146,7 +146,7 @@ export function ArchitecturePage() {
                   single-threaded by design.
                 </p>
               </div>
-              <div className="rounded-lg border border-line bg-ink/60 p-3">
+              <div className="rounded-none border border-line bg-ink/60 p-3">
                 <div className="mb-1 flex items-center gap-2">
                   <Badge tone="neutral">native</Badge>
                   <span className="text-[10px] uppercase tracking-[0.12em] text-fog">
@@ -186,7 +186,7 @@ export function ArchitecturePage() {
           {STRUCTURES.map((structure) => (
             <article
               key={structure.name}
-              className="flex flex-col gap-1.5 rounded-lg border border-line-soft bg-ink/50 p-3"
+              className="flex flex-col gap-1.5 rounded-none border border-line-soft bg-ink/50 p-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <h3 className="num text-[12px] font-semibold text-mint">{structure.name}</h3>

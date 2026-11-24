@@ -1,0 +1,34 @@
+
+workload          events         ms      M msg/s    p50 ns    p99 ns  p99.9 ns    max ns   allocs
+balanced         1000000      206.5         4.84        87       516       538    131086        0
+balanced         1000000      220.8         4.53        87       520       543    131084        0
+balanced         1000000      259.2         3.86        92       533      1037   1048585        0
+
+component                                     ops        ns/op
+pool_acquire_release                      2000000         4.13
+order_index_insert_find_erase             1000000        30.82
+submit_limit_round_trip                    400000        29.59
+{
+  "generated_at": "2026-11-24T18:14:18Z",
+  "harness": "benchmarks/native_benchmark.cpp",
+  "environment": {
+    "cpu": "AMD EPYC 7003 (Milan)",
+    "logical_cores": 2,
+    "os": "Ubuntu 24.04.5 LTS",
+    "compiler": "13.3.0",
+    "build_flags": "-std=c++20 -O2 -Wall -Wextra -Wpedantic -Iengine/include",
+    "clock": "std::chrono::steady_clock (CLOCK_MONOTONIC), per-event samples include timer overhead",
+    "cpu_affinity": "not pinned (shared cloud runner)"
+  },
+  "engine_limits": {"max_orders": 131072, "max_levels_per_side": 4096, "max_trade_log": 65536},
+  "runs": [
+    {"workload": "balanced", "events": 1000000, "seed": 2024, "repeat": 1, "elapsed_ms": 206.51, "events_per_second": 4842272, "matching_events_per_second": 6643524, "trades": 743317, "rejected": 61125, "duplicates": 0, "gaps": 0, "latency_ns": {"p50": 87, "p99": 516, "p99_9": 538, "p99_99": 8206, "max": 131086, "mean": 122}, "heap_allocations": 0, "allocated_bytes": 0, "peak_rss_kb": 17872, "active_orders": 33929, "crc64": "15894895422671397842"},
+    {"workload": "balanced", "events": 1000000, "seed": 2024, "repeat": 2, "elapsed_ms": 220.78, "events_per_second": 4529334, "matching_events_per_second": 6127884, "trades": 743317, "rejected": 61125, "duplicates": 0, "gaps": 0, "latency_ns": {"p50": 87, "p99": 520, "p99_9": 543, "p99_99": 8213, "max": 131084, "mean": 131}, "heap_allocations": 0, "allocated_bytes": 0, "peak_rss_kb": 17904, "active_orders": 33929, "crc64": "15894895422671397842"},
+    {"workload": "balanced", "events": 1000000, "seed": 2024, "repeat": 3, "elapsed_ms": 259.22, "events_per_second": 3857702, "matching_events_per_second": 4969046, "trades": 743317, "rejected": 61125, "duplicates": 0, "gaps": 0, "latency_ns": {"p50": 92, "p99": 533, "p99_9": 1037, "p99_99": 16387, "max": 1048585, "mean": 161}, "heap_allocations": 0, "allocated_bytes": 0, "peak_rss_kb": 17904, "active_orders": 33929, "crc64": "15894895422671397842"}
+  ],
+  "components": [
+    {"name": "pool_acquire_release", "ops": 2000000, "ns_per_op": 4.13},
+    {"name": "order_index_insert_find_erase", "ops": 1000000, "ns_per_op": 30.82},
+    {"name": "submit_limit_round_trip", "ops": 400000, "ns_per_op": 29.59}
+  ]
+}

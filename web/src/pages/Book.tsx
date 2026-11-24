@@ -132,11 +132,11 @@ export function BookPage({ engine }: { engine: EngineClient }) {
 
         <Panel title="Impact probe" hint="market order against live depth">
           <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-ink p-1">
+            <div className="grid grid-cols-2 gap-1 rounded-none border border-line bg-ink p-1">
               <button
                 type="button"
                 onClick={() => setProbeSide(0)}
-                className={`rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${
+                className={`rounded-none px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${
                   probeSide === 0 ? 'bg-bid/15 text-bid' : 'text-fog hover:text-mist'
                 }`}
               >
@@ -145,7 +145,7 @@ export function BookPage({ engine }: { engine: EngineClient }) {
               <button
                 type="button"
                 onClick={() => setProbeSide(1)}
-                className={`rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${
+                className={`rounded-none px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] ${
                   probeSide === 1 ? 'bg-ask/15 text-ask' : 'text-fog hover:text-mist'
                 }`}
               >
@@ -156,12 +156,12 @@ export function BookPage({ engine }: { engine: EngineClient }) {
               value={probeQty}
               onChange={(event) => setProbeQty(event.target.value)}
               inputMode="numeric"
-              className="num rounded-lg border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
+              className="num rounded-none border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
             />
             <button
               type="button"
               onClick={() => void runProbe()}
-              className="rounded-lg bg-panel-2 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk ring-1 ring-line transition-colors hover:ring-mint/50"
+              className="rounded-none bg-panel-2 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk ring-1 ring-line transition-colors hover:ring-mint/50"
             >
               execute probe
             </button>

@@ -54,7 +54,7 @@ export function ReliabilityPage({ engine }: { engine: EngineClient }) {
               type="button"
               onClick={() => void run()}
               disabled={running}
-              className="rounded border border-line px-2 py-1 text-[10px] uppercase tracking-wider text-fog transition-colors hover:border-mint/40 hover:text-mint disabled:opacity-50"
+              className="rounded-none border border-line px-2 py-1 text-[10px] uppercase tracking-wider text-fog transition-colors hover:border-mint/40 hover:text-mint disabled:opacity-50"
             >
               {running ? 'running…' : 'run all'}
             </button>
@@ -65,7 +65,7 @@ export function ReliabilityPage({ engine }: { engine: EngineClient }) {
           {(reports ?? []).map((report) => (
             <article
               key={report.scenario}
-              className="flex flex-col gap-2 rounded-lg border border-line-soft bg-ink/50 p-3"
+              className="flex flex-col gap-2 rounded-none border border-line-soft bg-ink/50 p-3"
             >
               <header className="flex items-start justify-between gap-2">
                 <div>
@@ -99,13 +99,13 @@ export function ReliabilityPage({ engine }: { engine: EngineClient }) {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-[10px]">
-                <div className="rounded border border-line-soft bg-panel/60 px-2 py-1">
+                <div className="rounded-none border border-line-soft bg-panel/60 px-2 py-1">
                   <div className="uppercase tracking-[0.1em] text-fog">baseline crc</div>
                   <div className="num mt-0.5 break-all text-mist">
                     {shortCrc(report.crc_baseline)}
                   </div>
                 </div>
-                <div className="rounded border border-line-soft bg-panel/60 px-2 py-1">
+                <div className="rounded-none border border-line-soft bg-panel/60 px-2 py-1">
                   <div className="uppercase tracking-[0.1em] text-fog">observed crc</div>
                   <div
                     className={`num mt-0.5 break-all ${
@@ -117,7 +117,7 @@ export function ReliabilityPage({ engine }: { engine: EngineClient }) {
                 </div>
               </div>
 
-              <p className="rounded border border-line-soft bg-panel/40 px-2 py-1.5 text-[10px] leading-relaxed text-fog">
+              <p className="rounded-none border border-line-soft bg-panel/40 px-2 py-1.5 text-[10px] leading-relaxed text-fog">
                 {report.detail}
               </p>
             </article>
@@ -127,7 +127,7 @@ export function ReliabilityPage({ engine }: { engine: EngineClient }) {
             Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="h-[210px] animate-pulse rounded-lg border border-line-soft bg-ink/40"
+                className="h-[210px] animate-pulse rounded-none border border-line-soft bg-ink/40"
               />
             ))}
         </div>

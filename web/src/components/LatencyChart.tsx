@@ -36,8 +36,8 @@ export function LatencyChart({ p50, p99, p999, p9999, max, height = 220 }: Laten
         grid: { left: 56, right: 16, top: 16, bottom: 26 },
         tooltip: {
           trigger: 'axis',
-          backgroundColor: '#0e131c',
-          borderColor: '#1c2634',
+          backgroundColor: '#0c1118',
+          borderColor: '#1b222c',
           textStyle: { color: '#b9c6d8', fontSize: 11 },
           valueFormatter: (value: unknown) => formatLatency(Number(value)),
         },
@@ -62,9 +62,9 @@ export function LatencyChart({ p50, p99, p999, p9999, max, height = 220 }: Laten
             data: [p50, p99, p999, p9999, max],
             barWidth: '46%',
             itemStyle: {
-              borderRadius: [3, 3, 0, 0],
+              borderRadius: 0,
               color: (params: { dataIndex: number }) =>
-                params.dataIndex === 4 ? '#f5b64b' : '#35e0c8',
+                params.dataIndex === 4 ? '#f5b64b' : '#9db4cc',
             },
             label: {
               show: true,

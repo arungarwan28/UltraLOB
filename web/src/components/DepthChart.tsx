@@ -51,15 +51,15 @@ export function DepthChart({ bids, asks, height = 260 }: DepthChartProps) {
         grid: { left: 44, right: 16, top: 16, bottom: 28 },
         tooltip: {
           trigger: 'axis',
-          backgroundColor: '#0e131c',
-          borderColor: '#1c2634',
+          backgroundColor: '#0c1118',
+          borderColor: '#1b222c',
           textStyle: { color: '#b9c6d8', fontSize: 11 },
           valueFormatter: (value: unknown) => `${value} units (cumulative)`,
         },
         xAxis: {
           type: 'value',
           scale: true,
-          axisLine: { lineStyle: { color: '#1c2634' } },
+          axisLine: { lineStyle: { color: '#1b222c' } },
           axisLabel: {
             color: '#8595ad',
             fontSize: 10,
@@ -105,7 +105,7 @@ export function DepthChart({ bids, asks, height = 260 }: DepthChartProps) {
           book is empty — submit resting orders to build depth
         </div>
       )}
-      <div className="mt-1 flex items-center justify-center gap-4 text-[10px] uppercase tracking-[0.12em] text-fog/70">
+      <div className="mt-1 flex items-center justify-center gap-4 text-[9px] uppercase tracking-[0.12em] text-fog/60">
         <span className="text-bid">bids {bids.length > 0 ? formatPrice(bids[0].price) : '—'}</span>
         <span className="text-ask">asks {asks.length > 0 ? formatPrice(asks[0].price) : '—'}</span>
       </div>

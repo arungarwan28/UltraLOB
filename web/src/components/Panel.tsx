@@ -10,26 +10,22 @@ interface PanelProps {
   bodyClassName?: string;
 }
 
+// A pane, not a card: 1px rules, a 22px title bar, no radius and no shadow.
 export function Panel({ title, hint, actions, children, className, bodyClassName }: PanelProps) {
   return (
-    <section
-      className={cx(
-        'flex min-h-0 flex-col rounded-xl border border-line/90 bg-panel/70 shadow-[0_1px_0_rgba(255,255,255,0.03)_inset]',
-        className,
-      )}
-    >
+    <section className={cx('flex min-h-0 flex-col border border-line bg-panel/40', className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line-soft px-4 py-2.5">
+        <header className="flex h-[22px] shrink-0 items-center justify-between gap-3 border-b border-line bg-[#0a0f16] px-2">
           <div className="flex min-w-0 flex-1 items-baseline gap-2">
-            <h2 className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-fog">
+            <h2 className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-mist">
               {title}
             </h2>
-            {hint && <span className="truncate text-[11px] text-fog/70">{hint}</span>}
+            {hint && <span className="truncate text-[10px] text-fog/50">{hint}</span>}
           </div>
           {actions}
         </header>
       )}
-      <div className={cx('min-h-0 flex-1 p-4', bodyClassName)}>{children}</div>
+      <div className={cx('min-h-0 flex-1 p-2.5', bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -54,7 +50,7 @@ export function Badge({
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.1em]',
+        'inline-flex items-center gap-1 border px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.1em]',
         tones[tone],
         className,
       )}
@@ -64,6 +60,7 @@ export function Badge({
   );
 }
 
+// A metric strip cell: one rule above, label in sentence case, tabular value.
 export function StatTile({
   label,
   value,
@@ -83,10 +80,10 @@ export function StatTile({
     amber: 'text-amber',
   };
   return (
-    <div className="rounded-lg border border-line-soft bg-ink/60 px-3 py-2.5">
-      <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-fog">{label}</div>
-      <div className={cx('num mt-1 text-[15px] leading-tight', tones[tone])}>{value}</div>
-      {sub && <div className="mt-0.5 text-[10px] text-fog/80">{sub}</div>}
+    <div className="min-w-0 border-t border-line-soft pt-1.5">
+      <div className="truncate text-[10px] leading-tight text-fog/70">{label}</div>
+      <div className={cx('num mt-0.5 truncate text-[15px] leading-tight', tones[tone])}>{value}</div>
+      {sub && <div className="mt-0.5 truncate text-[9px] text-fog/50">{sub}</div>}
     </div>
   );
 }

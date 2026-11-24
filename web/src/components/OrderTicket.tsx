@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from '../lib/cx';
 import { priceFromUnits, formatPrice } from '../lib/format';
 import { REJECT_NAMES, STATUS_NAMES } from '../lib/format';
@@ -76,13 +76,43 @@ export function OrderTicket({
     await onSubmitLimit(side, ticks, Math.floor(quantity));
   };
 
+  // Terminal keys: B/S pick a side, Enter sends the ticket. Kept in a ref so the
+  // listener is registered once instead of on every feed frame.
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName ?? '';
+      if (event.key === 'Enter') {
+        if (tag === 'BUTTON' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        event.preventDefault();
+        void submitRef.current();
+        return;
+      }
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const key = event.key.toLowerCase();
+      if (key === 'b') {
+        setSide(0);
+        setTouched(false);
+      } else if (key === 's') {
+        setSide(1);
+        setTouched(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const rejectMessage =
     lastStatus === 1 ? `engine rejected: ${REJECT_NAMES[lastReject] ?? `code ${lastReject}`}` : null;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-2">
-        <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-ink p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-none border border-line bg-ink p-1">
           <button
             type="button"
             onClick={() => {
@@ -90,7 +120,7 @@ export function OrderTicket({
               if (!pinned) setTouched(false);
             }}
             className={cx(
-              'rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors',
+              'rounded-none px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors',
               side === 0 ? 'bg-bid/15 text-bid' : 'text-fog hover:text-mist',
             )}
           >
@@ -103,21 +133,21 @@ export function OrderTicket({
               if (!pinned) setTouched(false);
             }}
             className={cx(
-              'rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors',
+              'rounded-none px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors',
               side === 1 ? 'bg-ask/15 text-ask' : 'text-fog hover:text-mist',
             )}
           >
             sell
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-ink p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-none border border-line bg-ink p-1">
           {(['limit', 'market'] as const).map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => setType(option)}
               className={cx(
-                'rounded-md px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors',
+                'rounded-none px-2 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors',
                 type === option ? 'bg-panel-2 text-chalk' : 'text-fog hover:text-mist',
               )}
             >
@@ -128,7 +158,7 @@ export function OrderTicket({
       </div>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-fog">price (USD)</span>
+        <span className="text-[10px] text-fog/70">price (USD)</span>
         <input
           value={type === 'market' ? '' : price}
           disabled={type === 'market'}
@@ -140,20 +170,20 @@ export function OrderTicket({
           inputMode="decimal"
           placeholder={type === 'market' ? 'at best available' : '0.00'}
           className={cx(
-            'num rounded-lg border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none transition-colors',
+            'num rounded-none border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none transition-colors',
             'placeholder:text-fog/50 focus:border-mint/60 disabled:text-fog/40',
           )}
         />
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-fog">quantity</span>
+        <span className="text-[10px] text-fog/70">quantity</span>
         <div className="flex items-center gap-2">
           <input
             value={qty}
             onChange={(event) => setQty(event.target.value)}
             inputMode="numeric"
-            className="num w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none transition-colors focus:border-mint/60"
+            className="num w-full rounded-none border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none transition-colors focus:border-mint/60"
           />
           <div className="flex gap-1">
             {QUICK_QTY.map((value) => (
@@ -161,7 +191,7 @@ export function OrderTicket({
                 key={value}
                 type="button"
                 onClick={() => setQty(String(value))}
-                className="rounded-md border border-line px-1.5 py-1 text-[10px] text-fog transition-colors hover:border-mint/40 hover:text-mint"
+                className="rounded-none border border-line px-1.5 py-1 text-[10px] text-fog transition-colors hover:border-mint/40 hover:text-mint"
               >
                 {value}
               </button>
@@ -175,7 +205,7 @@ export function OrderTicket({
         onClick={() => void submit()}
         disabled={disabled}
         className={cx(
-          'mt-1 rounded-lg px-3 py-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] transition-transform active:translate-y-px',
+          'mt-1 rounded-none px-3 py-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] transition-transform active:translate-y-px',
           side === 0
             ? 'bg-bid/20 text-bid ring-1 ring-bid/40 hover:bg-bid/25'
             : 'bg-ask/20 text-ask ring-1 ring-ask/40 hover:bg-ask/25',
@@ -190,9 +220,7 @@ export function OrderTicket({
           <span className="text-amber">{localError ?? rejectMessage}</span>
         )}
         {!localError && !rejectMessage && lastStatus === 0 && (
-          <span className="text-fog/70">
-            every submission is an event: NEW_ORDER → matching engine → TRADE_EXECUTED
-          </span>
+          <span className="text-fog/50">B / S side · Enter submit · Esc cancel</span>
         )}
         {!localError && !rejectMessage && lastStatus !== 0 && (
           <span className="text-fog/70">last event: {STATUS_NAMES[lastStatus] ?? lastStatus}</span>

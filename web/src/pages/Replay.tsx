@@ -66,33 +66,35 @@ export function ReplayPage({ engine }: { engine: EngineClient }) {
         <Panel title="Stream configuration" hint="deterministic feed generator">
           <div className="flex flex-col gap-3">
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fog">events</span>
+              <span className="text-[10px] text-fog/70">events</span>
               <input
                 value={events}
                 onChange={(event) => setEvents(Number(event.target.value) || 0)}
                 inputMode="numeric"
-                className="num rounded-lg border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
+                className="num rounded-none border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
               />
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fog">seed</span>
+              <span className="text-[10px] text-fog/70">seed</span>
               <input
                 value={seed}
                 onChange={(event) => setSeed(event.target.value)}
                 inputMode="numeric"
-                className="num rounded-lg border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
+                className="num rounded-none border border-line bg-ink px-3 py-2 text-sm text-chalk outline-none focus:border-mint/60"
               />
             </label>
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fog">workload</span>
-              <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-ink p-1">
+              <span className="text-[10px] text-fog/70">workload</span>
+              <div className="grid grid-cols-3 gap-px border border-line bg-line">
                 {WORKLOADS.map((option) => (
                   <button
                     key={option.value}
                     type="button"
                     onClick={() => setWorkload(option.value)}
-                    className={`rounded-md px-1 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] ${
-                      workload === option.value ? 'bg-panel-2 text-mint' : 'text-fog hover:text-mist'
+                    className={`h-6 px-1 text-[10px] font-medium transition-colors ${
+                      workload === option.value
+                        ? 'bg-panel-2 text-chalk'
+                        : 'bg-void text-fog hover:text-mist'
                     }`}
                   >
                     {option.label}
@@ -101,15 +103,17 @@ export function ReplayPage({ engine }: { engine: EngineClient }) {
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] uppercase tracking-[0.14em] text-fog">gap policy</span>
-              <div className="grid grid-cols-3 gap-1 rounded-lg border border-line bg-ink p-1">
+              <span className="text-[10px] text-fog/70">gap policy</span>
+              <div className="grid grid-cols-3 gap-px border border-line bg-line">
                 {GAP_POLICIES.map((option) => (
                   <button
                     key={option.value}
                     type="button"
                     onClick={() => setGapPolicy(option.value)}
-                    className={`rounded-md px-1 py-1.5 text-[9px] font-semibold uppercase tracking-[0.05em] ${
-                      gapPolicy === option.value ? 'bg-panel-2 text-chalk' : 'text-fog hover:text-mist'
+                    className={`h-6 px-1 text-[9px] font-medium transition-colors ${
+                      gapPolicy === option.value
+                        ? 'bg-panel-2 text-chalk'
+                        : 'bg-void text-fog hover:text-mist'
                     }`}
                   >
                     {option.label}
@@ -121,7 +125,7 @@ export function ReplayPage({ engine }: { engine: EngineClient }) {
               type="button"
               onClick={() => void begin()}
               disabled={busy}
-              className="rounded-lg bg-mint/15 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-mint ring-1 ring-mint/40 transition-colors hover:bg-mint/20 disabled:opacity-60"
+              className="rounded-none bg-mint/15 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-mint ring-1 ring-mint/40 transition-colors hover:bg-mint/20 disabled:opacity-60"
             >
               load stream
             </button>
@@ -140,7 +144,7 @@ export function ReplayPage({ engine }: { engine: EngineClient }) {
                 key={control.label}
                 type="button"
                 onClick={() => void step(control.steps)}
-                className="rounded-lg border border-line bg-ink px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-mist transition-colors hover:border-mint/40 hover:text-mint"
+                className="rounded-none border border-line bg-ink px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-mist transition-colors hover:border-mint/40 hover:text-mint"
               >
                 {control.label}
               </button>
@@ -149,7 +153,7 @@ export function ReplayPage({ engine }: { engine: EngineClient }) {
           <button
             type="button"
             onClick={() => void verify()}
-            className="mt-2 w-full rounded-lg bg-panel-2 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-chalk ring-1 ring-line transition-colors hover:ring-mint/50"
+            className="mt-2 w-full rounded-none bg-panel-2 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-chalk ring-1 ring-line transition-colors hover:ring-mint/50"
           >
             compare checksums (independent second run)
           </button>
@@ -161,9 +165,9 @@ export function ReplayPage({ engine }: { engine: EngineClient }) {
                 {formatInt(state?.generated ?? 0)} / {formatInt(events)}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink">
+            <div className="h-1.5 w-full overflow-hidden bg-ink">
               <div
-                className="h-full rounded-full bg-mint/70 transition-[width] duration-150"
+                className="h-full bg-mint/70 transition-[width] duration-150"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -254,13 +258,13 @@ export function ReplayPage({ engine }: { engine: EngineClient }) {
                 </span>
               </div>
               <div className="grid gap-2">
-                <div className="rounded-lg border border-line-soft bg-ink/60 px-3 py-2">
+                <div className="rounded-none border border-line-soft bg-ink/60 px-3 py-2">
                   <div className="text-[10px] uppercase tracking-[0.12em] text-fog">live run</div>
                   <div className="num mt-0.5 text-[11px] break-all text-mint">
                     {verification.liveCrc}
                   </div>
                 </div>
-                <div className="rounded-lg border border-line-soft bg-ink/60 px-3 py-2">
+                <div className="rounded-none border border-line-soft bg-ink/60 px-3 py-2">
                   <div className="text-[10px] uppercase tracking-[0.12em] text-fog">
                     independent reference run
                   </div>
