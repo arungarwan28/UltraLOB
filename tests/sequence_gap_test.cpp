@@ -26,6 +26,37 @@ EventProcessor::Config config_with(GapPolicy policy) {
   return config;
 }
 
+// Regression: the processor dropped events when the reorder buffer filled but
+// nothing outside the engine could see it. The counter must move.
+TEST(SequenceGap, CountsEventsDroppedWhenReorderBufferIsFull) {
+  auto engine = std::make_unique<MatchingEngine>();
+  EventProcessor processor(*engine, config_with(GapPolicy::Buffer));
+
+  Event event{};
+  event.type = EventType::NewOrder;
+  event.side = Side::Buy;
+  event.order_type = OrderType::Limit;
+  event.price = 10'000;
+  event.qty = 1;
+
+  // Sequence 100 is missing, so every later event is buffered, not applied.
+  for (std::size_t i = 0; i < Limits::kReorderBuffer; ++i) {
+    event.seq = 101 + i;
+    event.id = 101 + i;
+    event.order_id = static_cast<OrderId>(101 + i);
+    EXPECT_EQ(processor.process(event).status, ProcessStatus::Buffered);
+  }
+  EXPECT_EQ(processor.stats().buffer_overflows, 0u);
+  EXPECT_EQ(processor.buffered(), Limits::kReorderBuffer);
+
+  event.seq = 101 + Limits::kReorderBuffer;
+  event.id = 101 + Limits::kReorderBuffer;
+  event.order_id = static_cast<OrderId>(event.seq);
+  EXPECT_EQ(processor.process(event).status, ProcessStatus::Gap);
+  EXPECT_EQ(processor.stats().buffer_overflows, 1u);
+  EXPECT_EQ(processor.buffered(), Limits::kReorderBuffer);
+}
+
 std::uint64_t baseline_crc(const std::vector<Event>& events, std::size_t count) {
   auto engine = std::make_unique<MatchingEngine>();
   EventProcessor processor(*engine, config_with(GapPolicy::RejectAndContinue));

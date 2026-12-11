@@ -131,11 +131,19 @@ async function handle(request: WorkerRequest): Promise<void> {
         reply({ id: request.id, type: 'state', payload: live.snapshot() });
         return;
       case 'benchmark':
-        reply({
-          id: request.id,
-          type: 'bench',
-          payload: live.benchmark(request.events, request.seed, request.workload),
-        });
+        // The run owns this worker while it executes: a 2M run is ~1.7 s of
+        // synchronous engine work. Pause the feed timer so no tick frames pile
+        // up behind it, and restart it once the measurements are copied out.
+        stopFeed();
+        try {
+          reply({
+            id: request.id,
+            type: 'bench',
+            payload: live.benchmark(request.events, request.seed, request.workload),
+          });
+        } finally {
+          startFeed(live);
+        }
         return;
       case 'replayBegin':
         live.replayBegin(request.events, request.seed, request.workload, request.gapPolicy);

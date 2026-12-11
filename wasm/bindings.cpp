@@ -305,6 +305,11 @@ unsigned long long ul_gaps() {
   ensure_engine();
   return static_cast<unsigned long long>(g_processor->stats().gaps);
 }
+// Events dropped because the reorder buffer was full while a gap stayed open.
+unsigned long long ul_buffer_overflows() {
+  ensure_engine();
+  return static_cast<unsigned long long>(g_processor->stats().buffer_overflows);
+}
 
 // --- benchmark (same measurement approach as the native harness) -----------
 int ul_benchmark(unsigned events, unsigned seed, int workload_id) {
@@ -358,6 +363,11 @@ int ul_benchmark(unsigned events, unsigned seed, int workload_id) {
 }
 
 // --- deterministic replay lab ---------------------------------------------
+// Hard ceiling on how many events a session may generate. `events` used to be
+// ignored; the console drew a 0..events progress bar that the engine never
+// enforced.
+static std::uint64_t g_replay_budget = 0;
+
 void ul_replay_begin(unsigned events, unsigned seed, int workload_id, int gap_policy) {
   const Workload workload = static_cast<Workload>(
       workload_id < 0 ? 0 : (workload_id > 2 ? 2 : workload_id));
@@ -370,13 +380,14 @@ void ul_replay_begin(unsigned events, unsigned seed, int workload_id, int gap_po
 
   g_replay_engine = std::make_unique<MatchingEngine>();
   g_replay = std::make_unique<ReplaySession>(*g_replay_engine, config);
-  (void)events;
+  g_replay_budget = events;
 }
 
 int ul_replay_step(unsigned steps) {
   if (!g_replay) return -1;
   int last = 0;
   for (unsigned i = 0; i < steps; ++i) {
+    if (g_replay_budget != 0 && g_replay->generated() >= g_replay_budget) break;
     const ProcessOutcome outcome = g_replay->step();
     last = static_cast<int>(outcome.status);
     if (outcome.status == ProcessStatus::Halted) break;
@@ -408,6 +419,7 @@ int ul_replay_book_side(int side, int max_levels) {
 // Peek at the next generated event without consuming it.
 int ul_replay_next_event() {
   if (!g_replay) return 0;
+  if (g_replay_budget != 0 && g_replay->generated() >= g_replay_budget) return 0;
   const Event event = g_replay->peek_next();
   g_out_u64[0] = static_cast<std::uint64_t>(event.type);
   g_out_u64[1] = static_cast<std::uint64_t>(event.side);

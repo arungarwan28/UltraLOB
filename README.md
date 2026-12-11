@@ -66,7 +66,7 @@ absolute values across sessions.
 
 Correctness and reliability evidence in the same report:
 
-- **64/64** GoogleTest cases across 12 suites (matching, book invariants, limits, determinism,
+- **67/67** GoogleTest cases across 12 suites (matching, book invariants, limits, determinism,
   snapshot restore, sequence gaps, backpressure, chaos, memory, pool, id index, WASM ABI).
   `reports/summary.md` is the 2026-11-23 capture at 59 tests, before the feed and worker tests.
 - **6/6** fault-injection scenarios pass, each verified by book-state checksum equality.
@@ -234,7 +234,7 @@ Any static host works (Netlify, S3 + CloudFront, nginx). Requirements:
 ### Release checklist
 
 1. `cd web && npm ci && npm run build` — must print `tsc --noEmit` clean and `built in …`.
-2. `make -j2 test` — 64/64 must pass; `bash scripts/run_baseline_comparison.sh` — `correctness: PASS`.
+2. `make -j2 test` — 67/67 must pass; `bash scripts/run_baseline_comparison.sh` — `correctness: PASS`.
 3. Cloudflare credentials live only in repository secrets (`CLOUDFLARE_API_TOKEN` with *Cloudflare
    Pages: Edit*, `CLOUDFLARE_ACCOUNT_ID`) or in the local environment for a manual `wrangler` run —
    never in the repository, the bundle or a commit.

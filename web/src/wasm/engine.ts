@@ -48,6 +48,7 @@ export interface UltralobWasm {
   _ul_rejected(): bigint;
   _ul_duplicates(): bigint;
   _ul_gaps(): bigint;
+  _ul_buffer_overflows(): bigint;
   _ul_benchmark(events: number, seed: number, workload: number): number;
   _ul_replay_begin(events: number, seed: number, workload: number, gapPolicy: number): void;
   _ul_replay_step(steps: number): number;
@@ -167,6 +168,7 @@ export class UltralobEngine {
       rejected: Number(this.wasm._ul_rejected()),
       gaps: Number(this.wasm._ul_gaps()),
       duplicates: Number(this.wasm._ul_duplicates()),
+      bufferOverflows: Number(this.wasm._ul_buffer_overflows()),
       bestBid: this.wasm._ul_best_bid(),
       bestAsk: this.wasm._ul_best_ask(),
       spread: this.wasm._ul_spread(),

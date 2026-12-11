@@ -1,91 +1,94 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="64" failures="0" disabled="0" errors="0" time="0.483" timestamp="2026-12-11T05:52:44.071" name="AllTests">
-  <testsuite name="SpscQueue" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-11T05:52:44.071">
-    <testcase name="PreservesFifoOrderAndReportsFull" file="tests/backpressure_test.cpp" line="33" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.071" classname="SpscQueue" />
+<testsuites tests="67" failures="0" disabled="0" errors="0" time="0.419" timestamp="2026-12-11T05:59:56.348" name="AllTests">
+  <testsuite name="SpscQueue" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-11T05:59:56.348">
+    <testcase name="PreservesFifoOrderAndReportsFull" file="tests/backpressure_test.cpp" line="33" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.348" classname="SpscQueue" />
   </testsuite>
-  <testsuite name="Backpressure" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0.05" timestamp="2026-12-11T05:52:44.071">
-    <testcase name="RetryPolicyDeliversEveryEventWithoutLoss" file="tests/backpressure_test.cpp" line="51" status="run" result="completed" time="0.049" timestamp="2026-12-11T05:52:44.071" classname="Backpressure" />
-    <testcase name="DropPolicyAccountsForEveryDiscardedEvent" file="tests/backpressure_test.cpp" line="101" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.121" classname="Backpressure" />
+  <testsuite name="Backpressure" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0.042" timestamp="2026-12-11T05:59:56.348">
+    <testcase name="RetryPolicyDeliversEveryEventWithoutLoss" file="tests/backpressure_test.cpp" line="51" status="run" result="completed" time="0.041" timestamp="2026-12-11T05:59:56.348" classname="Backpressure" />
+    <testcase name="DropPolicyAccountsForEveryDiscardedEvent" file="tests/backpressure_test.cpp" line="101" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.390" classname="Backpressure" />
   </testsuite>
-  <testsuite name="Chaos" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.055" timestamp="2026-12-11T05:52:44.122">
-    <testcase name="EveryScenarioPassesItsOwnExpectation" file="tests/chaos_test.cpp" line="12" status="run" result="completed" time="0.028" timestamp="2026-12-11T05:52:44.122" classname="Chaos" />
-    <testcase name="SequenceGapHaltsWithoutCorruptingState" file="tests/chaos_test.cpp" line="22" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:52:44.150" classname="Chaos" />
-    <testcase name="DuplicateEventIsDetectedOnce" file="tests/chaos_test.cpp" line="29" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:52:44.153" classname="Chaos" />
-    <testcase name="ConsumerSlowdownLosesNothingUnderRetry" file="tests/chaos_test.cpp" line="36" status="run" result="completed" time="0.004" timestamp="2026-12-11T05:52:44.156" classname="Chaos" />
-    <testcase name="SnapshotRecoveryResumesIdentically" file="tests/chaos_test.cpp" line="44" status="run" result="completed" time="0.012" timestamp="2026-12-11T05:52:44.161" classname="Chaos" />
-    <testcase name="ReportsSerialiseToJson" file="tests/chaos_test.cpp" line="50" status="run" result="completed" time="0.004" timestamp="2026-12-11T05:52:44.173" classname="Chaos" />
+  <testsuite name="Chaos" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.053" timestamp="2026-12-11T05:59:56.390">
+    <testcase name="EveryScenarioPassesItsOwnExpectation" file="tests/chaos_test.cpp" line="12" status="run" result="completed" time="0.026" timestamp="2026-12-11T05:59:56.390" classname="Chaos" />
+    <testcase name="SequenceGapHaltsWithoutCorruptingState" file="tests/chaos_test.cpp" line="22" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:59:56.417" classname="Chaos" />
+    <testcase name="DuplicateEventIsDetectedOnce" file="tests/chaos_test.cpp" line="29" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:59:56.420" classname="Chaos" />
+    <testcase name="ConsumerSlowdownLosesNothingUnderRetry" file="tests/chaos_test.cpp" line="36" status="run" result="completed" time="0.007" timestamp="2026-12-11T05:59:56.423" classname="Chaos" />
+    <testcase name="SnapshotRecoveryResumesIdentically" file="tests/chaos_test.cpp" line="44" status="run" result="completed" time="0.009" timestamp="2026-12-11T05:59:56.431" classname="Chaos" />
+    <testcase name="ReportsSerialiseToJson" file="tests/chaos_test.cpp" line="50" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:59:56.440" classname="Chaos" />
   </testsuite>
-  <testsuite name="Determinism" tests="7" failures="0" disabled="0" skipped="0" errors="0" time="0.089" timestamp="2026-12-11T05:52:44.178">
-    <testcase name="SameStreamSameChecksumAndSnapshots" file="tests/determinism_test.cpp" line="22" status="run" result="completed" time="0.016" timestamp="2026-12-11T05:52:44.178" classname="Determinism" />
-    <testcase name="RepeatedRunsOfTheSameSessionObjectAgree" file="tests/determinism_test.cpp" line="48" status="run" result="completed" time="0.015" timestamp="2026-12-11T05:52:44.194" classname="Determinism" />
-    <testcase name="DifferentSeedsDiverge" file="tests/determinism_test.cpp" line="74" status="run" result="completed" time="0.011" timestamp="2026-12-11T05:52:44.210" classname="Determinism" />
-    <testcase name="ChecksumIsSensitiveToSingleOrderChange" file="tests/determinism_test.cpp" line="84" status="run" result="completed" time="0.004" timestamp="2026-12-11T05:52:44.221" classname="Determinism" />
-    <testcase name="ChecksumIsIndependentOfEventSequenceNumbers" file="tests/determinism_test.cpp" line="95" status="run" result="completed" time="0.009" timestamp="2026-12-11T05:52:44.226" classname="Determinism" />
-    <testcase name="BookImageRoundTripRestoresTheSameChecksum" file="tests/determinism_test.cpp" line="110" status="run" result="completed" time="0.02" timestamp="2026-12-11T05:52:44.235" classname="Determinism" />
-    <testcase name="TruncatedImageIsRejected" file="tests/determinism_test.cpp" line="136" status="run" result="completed" time="0.011" timestamp="2026-12-11T05:52:44.256" classname="Determinism" />
+  <testsuite name="Determinism" tests="7" failures="0" disabled="0" skipped="0" errors="0" time="0.065" timestamp="2026-12-11T05:59:56.444">
+    <testcase name="SameStreamSameChecksumAndSnapshots" file="tests/determinism_test.cpp" line="22" status="run" result="completed" time="0.013" timestamp="2026-12-11T05:59:56.444" classname="Determinism" />
+    <testcase name="RepeatedRunsOfTheSameSessionObjectAgree" file="tests/determinism_test.cpp" line="48" status="run" result="completed" time="0.013" timestamp="2026-12-11T05:59:56.458" classname="Determinism" />
+    <testcase name="DifferentSeedsDiverge" file="tests/determinism_test.cpp" line="74" status="run" result="completed" time="0.009" timestamp="2026-12-11T05:59:56.472" classname="Determinism" />
+    <testcase name="ChecksumIsSensitiveToSingleOrderChange" file="tests/determinism_test.cpp" line="84" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:59:56.482" classname="Determinism" />
+    <testcase name="ChecksumIsIndependentOfEventSequenceNumbers" file="tests/determinism_test.cpp" line="95" status="run" result="completed" time="0.006" timestamp="2026-12-11T05:59:56.485" classname="Determinism" />
+    <testcase name="BookImageRoundTripRestoresTheSameChecksum" file="tests/determinism_test.cpp" line="110" status="run" result="completed" time="0.009" timestamp="2026-12-11T05:59:56.492" classname="Determinism" />
+    <testcase name="TruncatedImageIsRejected" file="tests/determinism_test.cpp" line="136" status="run" result="completed" time="0.007" timestamp="2026-12-11T05:59:56.502" classname="Determinism" />
   </testsuite>
-  <testsuite name="MatchingEngine" tests="15" failures="0" disabled="0" skipped="0" errors="0" time="0.028" timestamp="2026-12-11T05:52:44.267">
-    <testcase name="MarketSellWalksTheBidStackInPriceOrder" file="tests/matching_test.cpp" line="25" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.267" classname="MatchingEngine" />
-    <testcase name="NonCrossingLimitOrderRests" file="tests/matching_test.cpp" line="54" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.269" classname="MatchingEngine" />
-    <testcase name="CrossingLimitExecutesThenRestsTheRemainder" file="tests/matching_test.cpp" line="70" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.271" classname="MatchingEngine" />
-    <testcase name="PriceTimePriorityFillsTheOldestOrderFirst" file="tests/matching_test.cpp" line="84" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:52:44.273" classname="MatchingEngine" />
-    <testcase name="PartialFillUpdatesRemainingAndLevelTotal" file="tests/matching_test.cpp" line="105" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.275" classname="MatchingEngine" />
-    <testcase name="CancelRemovesLiquidityAndRejectsUnknownIds" file="tests/matching_test.cpp" line="119" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.276" classname="MatchingEngine" />
-    <testcase name="ModifyQuantityDownKeepsQueuePriority" file="tests/matching_test.cpp" line="135" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.278" classname="MatchingEngine" />
-    <testcase name="ModifyQuantityUpLosesQueuePriority" file="tests/matching_test.cpp" line="149" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.280" classname="MatchingEngine" />
-    <testcase name="ModifyPriceChangeReentersAtTail" file="tests/matching_test.cpp" line="161" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.282" classname="MatchingEngine" />
-    <testcase name="ModifyCanCrossTheBookAndExecute" file="tests/matching_test.cpp" line="179" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.284" classname="MatchingEngine" />
-    <testcase name="MarketOrderIsImmediateOrCancel" file="tests/matching_test.cpp" line="195" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.285" classname="MatchingEngine" />
-    <testcase name="InvalidOrdersAreRejectedWithoutSideEffects" file="tests/matching_test.cpp" line="210" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.287" classname="MatchingEngine" />
-    <testcase name="EmptyBookMarketOrderIsCancelledNotResting" file="tests/matching_test.cpp" line="233" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.289" classname="MatchingEngine" />
-    <testcase name="SpreadIsUndefinedWithOneSidedBook" file="tests/matching_test.cpp" line="242" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:52:44.290" classname="MatchingEngine" />
-    <testcase name="MultipleLevelsTradeAcrossTheFullDepth" file="tests/matching_test.cpp" line="250" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.293" classname="MatchingEngine" />
+  <testsuite name="MatchingEngine" tests="15" failures="0" disabled="0" skipped="0" errors="0" time="0.019" timestamp="2026-12-11T05:59:56.509">
+    <testcase name="MarketSellWalksTheBidStackInPriceOrder" file="tests/matching_test.cpp" line="25" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.509" classname="MatchingEngine" />
+    <testcase name="NonCrossingLimitOrderRests" file="tests/matching_test.cpp" line="54" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.511" classname="MatchingEngine" />
+    <testcase name="CrossingLimitExecutesThenRestsTheRemainder" file="tests/matching_test.cpp" line="70" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.512" classname="MatchingEngine" />
+    <testcase name="PriceTimePriorityFillsTheOldestOrderFirst" file="tests/matching_test.cpp" line="84" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.513" classname="MatchingEngine" />
+    <testcase name="PartialFillUpdatesRemainingAndLevelTotal" file="tests/matching_test.cpp" line="105" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.515" classname="MatchingEngine" />
+    <testcase name="CancelRemovesLiquidityAndRejectsUnknownIds" file="tests/matching_test.cpp" line="119" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.516" classname="MatchingEngine" />
+    <testcase name="ModifyQuantityDownKeepsQueuePriority" file="tests/matching_test.cpp" line="135" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.518" classname="MatchingEngine" />
+    <testcase name="ModifyQuantityUpLosesQueuePriority" file="tests/matching_test.cpp" line="149" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.519" classname="MatchingEngine" />
+    <testcase name="ModifyPriceChangeReentersAtTail" file="tests/matching_test.cpp" line="161" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.520" classname="MatchingEngine" />
+    <testcase name="ModifyCanCrossTheBookAndExecute" file="tests/matching_test.cpp" line="179" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.522" classname="MatchingEngine" />
+    <testcase name="MarketOrderIsImmediateOrCancel" file="tests/matching_test.cpp" line="195" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.523" classname="MatchingEngine" />
+    <testcase name="InvalidOrdersAreRejectedWithoutSideEffects" file="tests/matching_test.cpp" line="210" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.524" classname="MatchingEngine" />
+    <testcase name="EmptyBookMarketOrderIsCancelledNotResting" file="tests/matching_test.cpp" line="233" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.526" classname="MatchingEngine" />
+    <testcase name="SpreadIsUndefinedWithOneSidedBook" file="tests/matching_test.cpp" line="242" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.527" classname="MatchingEngine" />
+    <testcase name="MultipleLevelsTradeAcrossTheFullDepth" file="tests/matching_test.cpp" line="250" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.528" classname="MatchingEngine" />
   </testsuite>
-  <testsuite name="ObjectPool" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-11T05:52:44.295">
-    <testcase name="AcquireReleaseAndHighWaterMark" file="tests/memory_pool_test.cpp" line="17" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.295" classname="ObjectPool" />
-    <testcase name="ExhaustionIsReportedNotThrown" file="tests/memory_pool_test.cpp" line="46" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.295" classname="ObjectPool" />
+  <testsuite name="ObjectPool" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-11T05:59:56.529">
+    <testcase name="AcquireReleaseAndHighWaterMark" file="tests/memory_pool_test.cpp" line="17" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.529" classname="ObjectPool" />
+    <testcase name="ExhaustionIsReportedNotThrown" file="tests/memory_pool_test.cpp" line="46" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.529" classname="ObjectPool" />
   </testsuite>
-  <testsuite name="Memory" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0.014" timestamp="2026-12-11T05:52:44.295">
-    <testcase name="SteadyStateMatchingDoesNotTouchTheHeap" file="tests/memory_pool_test.cpp" line="55" status="run" result="completed" time="0.005" timestamp="2026-12-11T05:52:44.295" classname="Memory" />
-    <testcase name="OrderPoolReuseIsBounded" file="tests/memory_pool_test.cpp" line="76" status="run" result="completed" time="0.008" timestamp="2026-12-11T05:52:44.301" classname="Memory" />
+  <testsuite name="Memory" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0.009" timestamp="2026-12-11T05:59:56.529">
+    <testcase name="SteadyStateMatchingDoesNotTouchTheHeap" file="tests/memory_pool_test.cpp" line="55" status="run" result="completed" time="0.004" timestamp="2026-12-11T05:59:56.529" classname="Memory" />
+    <testcase name="OrderPoolReuseIsBounded" file="tests/memory_pool_test.cpp" line="76" status="run" result="completed" time="0.005" timestamp="2026-12-11T05:59:56.533" classname="Memory" />
   </testsuite>
-  <testsuite name="OrderBookLimits" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0.007" timestamp="2026-12-11T05:52:44.310">
-    <testcase name="RejectedDuplicateIdLeavesNoPhantomLevel" file="tests/order_book_limits_test.cpp" line="35" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:52:44.310" classname="OrderBookLimits" />
-    <testcase name="LevelTableFullRejectsWithoutMutatingTheBook" file="tests/order_book_limits_test.cpp" line="64" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:52:44.312" classname="OrderBookLimits" />
-    <testcase name="RemoveErasesLevelAndReleasesSlot" file="tests/order_book_limits_test.cpp" line="83" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.316" classname="OrderBookLimits" />
+  <testsuite name="OrderBookLimits" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0.007" timestamp="2026-12-11T05:59:56.539">
+    <testcase name="RejectedDuplicateIdLeavesNoPhantomLevel" file="tests/order_book_limits_test.cpp" line="35" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:59:56.539" classname="OrderBookLimits" />
+    <testcase name="LevelTableFullRejectsWithoutMutatingTheBook" file="tests/order_book_limits_test.cpp" line="64" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:59:56.541" classname="OrderBookLimits" />
+    <testcase name="RemoveErasesLevelAndReleasesSlot" file="tests/order_book_limits_test.cpp" line="83" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.545" classname="OrderBookLimits" />
   </testsuite>
-  <testsuite name="OrderBook" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.012" timestamp="2026-12-11T05:52:44.317">
-    <testcase name="LevelsAreSortedBestPriceFirst" file="tests/order_book_test.cpp" line="61" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.317" classname="OrderBook" />
-    <testcase name="EmptyLevelIsErased" file="tests/order_book_test.cpp" line="82" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.319" classname="OrderBook" />
-    <testcase name="AggregateQuantityAtPrice" file="tests/order_book_test.cpp" line="94" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.320" classname="OrderBook" />
-    <testcase name="FindReturnsRestingOrderAndNullAfterCancel" file="tests/order_book_test.cpp" line="105" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.322" classname="OrderBook" />
-    <testcase name="InvariantsHoldUnderGeneratedFlow" file="tests/order_book_test.cpp" line="118" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:52:44.323" classname="OrderBook" />
-    <testcase name="IndexSurvivesHeavyChurn" file="tests/order_book_test.cpp" line="149" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:52:44.327" classname="OrderBook" />
+  <testsuite name="OrderBook" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.014" timestamp="2026-12-11T05:59:56.546">
+    <testcase name="LevelsAreSortedBestPriceFirst" file="tests/order_book_test.cpp" line="61" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.546" classname="OrderBook" />
+    <testcase name="EmptyLevelIsErased" file="tests/order_book_test.cpp" line="82" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.547" classname="OrderBook" />
+    <testcase name="AggregateQuantityAtPrice" file="tests/order_book_test.cpp" line="94" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:59:56.549" classname="OrderBook" />
+    <testcase name="FindReturnsRestingOrderAndNullAfterCancel" file="tests/order_book_test.cpp" line="105" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.551" classname="OrderBook" />
+    <testcase name="InvariantsHoldUnderGeneratedFlow" file="tests/order_book_test.cpp" line="118" status="run" result="completed" time="0.005" timestamp="2026-12-11T05:59:56.552" classname="OrderBook" />
+    <testcase name="IndexSurvivesHeavyChurn" file="tests/order_book_test.cpp" line="149" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.558" classname="OrderBook" />
   </testsuite>
-  <testsuite name="OrderIndex" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0.083" timestamp="2026-12-11T05:52:44.329">
-    <testcase name="RandomizedChurnMatchesUnorderedMap" file="tests/order_index_test.cpp" line="27" status="run" result="completed" time="0.083" timestamp="2026-12-11T05:52:44.329" classname="OrderIndex" />
-    <testcase name="EraseAndReinsertSameIdsKeepsProbeChainsValid" file="tests/order_index_test.cpp" line="67" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.413" classname="OrderIndex" />
-    <testcase name="RejectsInvalidAndDuplicateIds" file="tests/order_index_test.cpp" line="98" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.413" classname="OrderIndex" />
+  <testsuite name="OrderIndex" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0.068" timestamp="2026-12-11T05:59:56.560">
+    <testcase name="RandomizedChurnMatchesUnorderedMap" file="tests/order_index_test.cpp" line="27" status="run" result="completed" time="0.068" timestamp="2026-12-11T05:59:56.560" classname="OrderIndex" />
+    <testcase name="EraseAndReinsertSameIdsKeepsProbeChainsValid" file="tests/order_index_test.cpp" line="67" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.628" classname="OrderIndex" />
+    <testcase name="RejectsInvalidAndDuplicateIds" file="tests/order_index_test.cpp" line="98" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.629" classname="OrderIndex" />
   </testsuite>
-  <testsuite name="SequenceGap" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.09" timestamp="2026-12-11T05:52:44.413">
-    <testcase name="DetectsFiftyInjectedGaps" file="tests/sequence_gap_test.cpp" line="38" status="run" result="completed" time="0.079" timestamp="2026-12-11T05:52:44.413" classname="SequenceGap" />
-    <testcase name="HaltingPolicyLeavesBookUntouched" file="tests/sequence_gap_test.cpp" line="70" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:52:44.493" classname="SequenceGap" />
-    <testcase name="BufferPolicyRecoversAndMatchesTheCleanRun" file="tests/sequence_gap_test.cpp" line="88" status="run" result="completed" time="0.003" timestamp="2026-12-11T05:52:44.496" classname="SequenceGap" />
-    <testcase name="DuplicateSequenceWithNewEventIdIsOutOfOrder" file="tests/sequence_gap_test.cpp" line="112" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.499" classname="SequenceGap" />
-    <testcase name="DuplicateEventIdIsRejectedAndNotApplied" file="tests/sequence_gap_test.cpp" line="128" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.500" classname="SequenceGap" />
-    <testcase name="SkipPolicyCountsButSuppressesAnomaly" file="tests/sequence_gap_test.cpp" line="143" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.502" classname="SequenceGap" />
+  <testsuite name="SequenceGap" tests="7" failures="0" disabled="0" skipped="0" errors="0" time="0.087" timestamp="2026-12-11T05:59:56.629">
+    <testcase name="CountsEventsDroppedWhenReorderBufferIsFull" file="tests/sequence_gap_test.cpp" line="31" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.629" classname="SequenceGap" />
+    <testcase name="DetectsFiftyInjectedGaps" file="tests/sequence_gap_test.cpp" line="69" status="run" result="completed" time="0.078" timestamp="2026-12-11T05:59:56.630" classname="SequenceGap" />
+    <testcase name="HaltingPolicyLeavesBookUntouched" file="tests/sequence_gap_test.cpp" line="101" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:59:56.709" classname="SequenceGap" />
+    <testcase name="BufferPolicyRecoversAndMatchesTheCleanRun" file="tests/sequence_gap_test.cpp" line="119" status="run" result="completed" time="0.002" timestamp="2026-12-11T05:59:56.711" classname="SequenceGap" />
+    <testcase name="DuplicateSequenceWithNewEventIdIsOutOfOrder" file="tests/sequence_gap_test.cpp" line="143" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.713" classname="SequenceGap" />
+    <testcase name="DuplicateEventIdIsRejectedAndNotApplied" file="tests/sequence_gap_test.cpp" line="159" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.714" classname="SequenceGap" />
+    <testcase name="SkipPolicyCountsButSuppressesAnomaly" file="tests/sequence_gap_test.cpp" line="174" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.715" classname="SequenceGap" />
   </testsuite>
-  <testsuite name="WasBindings" tests="11" failures="0" disabled="0" skipped="0" errors="0" time="0.051" timestamp="2026-12-11T05:52:44.504">
-    <testcase name="SubmitBookAndCountersRoundTrip" file="tests/wasm_bindings_test.cpp" line="59" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.504" classname="WasBindings" />
-    <testcase name="RejectionsAreReportedNotThrown" file="tests/wasm_bindings_test.cpp" line="92" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.505" classname="WasBindings" />
-    <testcase name="TradeWindowClampsAndDoesNotOverflow" file="tests/wasm_bindings_test.cpp" line="103" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.506" classname="WasBindings" />
-    <testcase name="BenchmarkRunsTheEngineAndReportsLatency" file="tests/wasm_bindings_test.cpp" line="125" status="run" result="completed" time="0.008" timestamp="2026-12-11T05:52:44.506" classname="WasBindings" />
-    <testcase name="ReplayCompareIsAnIndependentSecondRun" file="tests/wasm_bindings_test.cpp" line="139" status="run" result="completed" time="0.006" timestamp="2026-12-11T05:52:44.515" classname="WasBindings" />
-    <testcase name="LiveFeedIsDeterministicFromItsSeed" file="tests/wasm_bindings_test.cpp" line="154" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.521" classname="WasBindings" />
-    <testcase name="LiveFeedKeepsRestingDepthNearItsTarget" file="tests/wasm_bindings_test.cpp" line="181" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:52:44.523" classname="WasBindings" />
-    <testcase name="FeedRejectionsDoNotCountAsOperatorRejections" file="tests/wasm_bindings_test.cpp" line="200" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.524" classname="WasBindings" />
-    <testcase name="UserOrdersContinueTheLiveFeedSequence" file="tests/wasm_bindings_test.cpp" line="211" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.525" classname="WasBindings" />
-    <testcase name="ChaosJsonIsParseableShape" file="tests/wasm_bindings_test.cpp" line="222" status="run" result="completed" time="0.029" timestamp="2026-12-11T05:52:44.525" classname="WasBindings" />
-    <testcase name="RejectedSubmitClearsLastOrderId" file="tests/wasm_bindings_test.cpp" line="262" status="run" result="completed" time="0." timestamp="2026-12-11T05:52:44.555" classname="WasBindings" />
+  <testsuite name="WasBindings" tests="13" failures="0" disabled="0" skipped="0" errors="0" time="0.051" timestamp="2026-12-11T05:59:56.716">
+    <testcase name="SubmitBookAndCountersRoundTrip" file="tests/wasm_bindings_test.cpp" line="61" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.716" classname="WasBindings" />
+    <testcase name="RejectionsAreReportedNotThrown" file="tests/wasm_bindings_test.cpp" line="94" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.718" classname="WasBindings" />
+    <testcase name="TradeWindowClampsAndDoesNotOverflow" file="tests/wasm_bindings_test.cpp" line="105" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.718" classname="WasBindings" />
+    <testcase name="BenchmarkRunsTheEngineAndReportsLatency" file="tests/wasm_bindings_test.cpp" line="127" status="run" result="completed" time="0.009" timestamp="2026-12-11T05:59:56.719" classname="WasBindings" />
+    <testcase name="ReplayCompareIsAnIndependentSecondRun" file="tests/wasm_bindings_test.cpp" line="141" status="run" result="completed" time="0.006" timestamp="2026-12-11T05:59:56.728" classname="WasBindings" />
+    <testcase name="LiveFeedIsDeterministicFromItsSeed" file="tests/wasm_bindings_test.cpp" line="156" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.735" classname="WasBindings" />
+    <testcase name="LiveFeedKeepsRestingDepthNearItsTarget" file="tests/wasm_bindings_test.cpp" line="183" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.736" classname="WasBindings" />
+    <testcase name="FeedRejectionsDoNotCountAsOperatorRejections" file="tests/wasm_bindings_test.cpp" line="202" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.738" classname="WasBindings" />
+    <testcase name="UserOrdersContinueTheLiveFeedSequence" file="tests/wasm_bindings_test.cpp" line="213" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.739" classname="WasBindings" />
+    <testcase name="ChaosJsonIsParseableShape" file="tests/wasm_bindings_test.cpp" line="224" status="run" result="completed" time="0.026" timestamp="2026-12-11T05:59:56.739" classname="WasBindings" />
+    <testcase name="ReplayHonorsEventBudget" file="tests/wasm_bindings_test.cpp" line="264" status="run" result="completed" time="0.001" timestamp="2026-12-11T05:59:56.765" classname="WasBindings" />
+    <testcase name="BufferOverflowCounterIsExported" file="tests/wasm_bindings_test.cpp" line="273" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.767" classname="WasBindings" />
+    <testcase name="RejectedSubmitClearsLastOrderId" file="tests/wasm_bindings_test.cpp" line="282" status="run" result="completed" time="0." timestamp="2026-12-11T05:59:56.768" classname="WasBindings" />
   </testsuite>
 </testsuites>

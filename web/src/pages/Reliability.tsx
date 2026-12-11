@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Panel } from '../components/Panel';
+import { Badge, Panel, StatTile } from '../components/Panel';
 import { formatInt, shortCrc } from '../lib/format';
 import type { EngineClient } from '../hooks/useEngine';
 import type { ChaosReport } from '../lib/types';
@@ -14,6 +14,7 @@ function counter(label: string, value: number, tone?: string) {
 }
 
 export function ReliabilityPage({ engine }: { engine: EngineClient }) {
+  const state = engine.state;
   const [reports, setReports] = useState<ChaosReport[] | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,6 +134,42 @@ export function ReliabilityPage({ engine }: { engine: EngineClient }) {
         </div>
 
         {error && <p className="mt-2 text-[11px] text-ask">chaos run failed: {error}</p>}
+      </Panel>
+
+      <Panel
+        title="Live processor counters"
+        hint="read from the running engine — anomalies are counted, never repaired silently"
+      >
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatTile
+            label="events applied"
+            value={formatInt(state?.processed ?? 0)}
+            sub="since the last reset"
+          />
+          <StatTile
+            label="engine rejects"
+            value={formatInt(state?.rejected ?? 0)}
+            sub="operator orders only"
+          />
+          <StatTile
+            label="gaps / duplicates"
+            value={`${formatInt(state?.gaps ?? 0)} / ${formatInt(state?.duplicates ?? 0)}`}
+            tone={(state?.gaps ?? 0) + (state?.duplicates ?? 0) > 0 ? 'amber' : 'default'}
+            sub="detected, not repaired"
+          />
+          <StatTile
+            label="reorder buffer overflows"
+            value={formatInt(state?.bufferOverflows ?? 0)}
+            tone={(state?.bufferOverflows ?? 0) > 0 ? 'ask' : 'default'}
+            sub="dropped while a gap stayed open"
+          />
+        </div>
+        <p className="mt-3 text-[10px] leading-relaxed text-fog/70">
+          These are the processor's own counters, read live next to the fault-injection results. A
+          drop is only silent when it is not shown: an overflow increments this counter and the
+          event is gone.{' '}
+          <span className="num">make test</span> asserts the counter with a filled reorder buffer.
+        </p>
       </Panel>
 
       <Panel title="How to read these results">

@@ -25,6 +25,7 @@
   "_ul_rejected",
   "_ul_duplicates",
   "_ul_gaps",
+  "_ul_buffer_overflows",
   "_ul_benchmark",
   "_ul_replay_begin",
   "_ul_replay_step",

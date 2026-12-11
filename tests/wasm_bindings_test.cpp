@@ -43,6 +43,7 @@ unsigned long long ul_rejected();
 int ul_benchmark(unsigned events, unsigned seed, int workload_id);
 void ul_replay_begin(unsigned events, unsigned seed, int workload_id, int gap_policy);
 int ul_replay_step(unsigned steps);
+int ul_replay_next_event();
 unsigned long long ul_replay_generated();
 unsigned long long ul_replay_crc64();
 unsigned long long ul_replay_trades();
@@ -51,6 +52,7 @@ void ul_feed_reset(unsigned seed, int workload_id, int mid_price_ticks, int half
                    int mid_walk_pct, unsigned resting_target);
 int ul_feed_tick(unsigned events);
 unsigned long long ul_gaps();
+unsigned long long ul_buffer_overflows();
 unsigned long long ul_duplicates();
 const char* ul_chaos_json(int scenario);
 const char* ul_chaos_all_json();
@@ -255,6 +257,24 @@ TEST(WasBindings, ChaosJsonIsParseableShape) {
   }
   EXPECT_TRUE(balanced);
   EXPECT_EQ(depth, 0);
+}
+
+// Regression: `events` reached ul_replay_begin and was ignored, while the
+// console drew a 0..events progress bar. It is now a hard budget.
+TEST(WasBindings, ReplayHonorsEventBudget) {
+  ul_init(1);
+  ul_replay_begin(10, 7, 0, 2);
+  ul_replay_step(100);
+  EXPECT_EQ(ul_replay_generated(), 10u);
+  // Nothing left to peek once the budget is spent.
+  EXPECT_EQ(ul_replay_next_event(), 0);
+}
+
+TEST(WasBindings, BufferOverflowCounterIsExported) {
+  ul_init(1);
+  ASSERT_GT(ul_submit_limit(0, 10'000, 10), 0);
+  // An in-order stream never overflows the reorder buffer.
+  EXPECT_EQ(ul_buffer_overflows(), 0u);
 }
 
 // Regression: a rejected submit left g_last_order_id at the previous order, so

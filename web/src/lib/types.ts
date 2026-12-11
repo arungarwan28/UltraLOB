@@ -32,6 +32,8 @@ export interface EngineState {
   rejected: number;
   gaps: number;
   duplicates: number;
+  // Events dropped because the reorder buffer was full while a gap stayed open.
+  bufferOverflows: number;
   bestBid: number;
   bestAsk: number;
   spread: number;
