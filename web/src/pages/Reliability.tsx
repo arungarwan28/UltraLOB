@@ -161,7 +161,11 @@ export function ReliabilityPage({ engine }: { engine: EngineClient }) {
             label="reorder buffer overflows"
             value={formatInt(state?.bufferOverflows ?? 0)}
             tone={(state?.bufferOverflows ?? 0) > 0 ? 'ask' : 'default'}
-            sub="dropped while a gap stayed open"
+            sub={
+              (state?.bufferOverflows ?? 0) > 0
+                ? 'dropped while a gap stayed open'
+                : 'none — the live feed arrives in order'
+            }
           />
         </div>
         <p className="mt-3 text-[10px] leading-relaxed text-fog/70">

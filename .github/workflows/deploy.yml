@@ -35,10 +35,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends cmake ninja-build g++ python3
 
+      # Pinned: the committed web/public/wasm/ultralob.wasm is built with this
+      # exact version, so the deployed bytes match the checked-in artifact.
       - name: Install Emscripten
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: latest
+          version: 7.0.1
 
       - name: Build the real engine to WebAssembly
         run: make wasm

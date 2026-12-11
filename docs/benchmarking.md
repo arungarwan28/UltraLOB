@@ -60,10 +60,13 @@ cancellation so the stream is not dominated by stale-cancel rejects; the residua
 
 ```bash
 git clone --depth 1 https://github.com/emscripten-core/emsdk.git
-cd emsdk && ./emsdk install latest && ./emsdk activate latest
+cd emsdk && ./emsdk install 7.0.1 && ./emsdk activate 7.0.1
 source emsdk_env.sh
 cd .. && make wasm
 ```
+
+Install the same version the deploy workflow uses (7.0.1). Another Emscripten version builds
+working code, but the bytes differ from the committed artifact.
 
 Flags of record (in the `Makefile` and `CMakeLists.txt`): `-O3 -std=c++20`, `MODULARIZE=1`,
 `EXPORT_ES6=1`, `ENVIRONMENT=web,worker`, `ALLOW_MEMORY_GROWTH=0`, `INITIAL_MEMORY=128 MiB`,
