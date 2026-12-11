@@ -17,9 +17,13 @@ const PAGES: PageKey[] = [
   'architecture',
 ];
 
+// Routing is hash-based, but a link may arrive as a real path (for example
+// /performance). Read the path too, so a shared deep link opens its page.
 function readHash(): PageKey {
-  const candidate = window.location.hash.replace(/^#\/?/, '') as PageKey;
-  return PAGES.includes(candidate) ? candidate : 'terminal';
+  const fromHash = window.location.hash.replace(/^#\/?/, '') as PageKey;
+  if (PAGES.includes(fromHash)) return fromHash;
+  const fromPath = window.location.pathname.replace(/^\/+|\/+$/g, '') as PageKey;
+  return PAGES.includes(fromPath) ? fromPath : 'terminal';
 }
 
 export default function App() {
