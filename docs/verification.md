@@ -45,24 +45,30 @@ panels stack, panel headers wrap, the level table scrolls inside its panel. At 1
 column layouts are used for Terminal, Book and Replay. Tablets and landscape were not tested.
 
 All of the above was measured on the release candidate served locally (production bundle over HTTP and
-the Vite dev server), not on a public URL. Nothing here is a deployment verification.
+the Vite dev server), not on a public URL.
 
-## Deployment pre-flight — verified, not deployed
+## Deployment status
+
+**Live:** <https://ultralob.pages.dev>. Checked 2026-12-11: `/` returns 200 `text/html` and
+`/wasm/ultralob.wasm` returns 200 `application/wasm` (54,810 B). The published bundle is the release
+built from `a80d404`; the feed and console commits after it are not published yet. The matrix above
+has not been re-run against the public host.
+
+## Deployment pre-flight
 
 Checked against the real `web/dist` after `npm run build` (exit 0, 9.29 s, `tsc --noEmit` included):
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Bundle complete | PASS | 6 files: `index.html`, `_headers`, `assets/index-*.js`, `assets/index-*.css`, `assets/engine.worker-*.js`, `wasm/ultralob.wasm` |
-| WASM artefact | PASS | `wasm/ultralob.wasm` = 54,810 B, md5 `3dee8f4d14db21ba17937535d01bc31c`, identical to `web/public` |
+| WASM artefact | PASS | `wasm/ultralob.wasm` = 55,285 B, md5 `5bf42cfc27fbc0976a1ea3e54bf27a16`, identical to `web/public` |
 | MIME configuration | PASS | `web/public/_headers` → `/wasm/*` `Content-Type: application/wasm`; copied into `dist/_headers` |
-| Worker chunk emitted | PASS | `index-*.js` references `assets/engine.worker-B72_JMnr.js`, which serves 200 |
+| Worker chunk emitted | PASS | `index-DZLi5gVp.js` references `assets/engine.worker-m7sGgsQ2.js`, which serves 200 |
 | Assets resolve | PASS | every `/assets/…` referenced by `index.html` returns 200 from a static server |
 | No secrets in bundle | PASS | no `CLOUDFLARE_*`, token or key material in `dist` |
 | Bundle size | PASS | 1.4 MB total, ≈407 KB gzipped JS — inside the 25 MiB per-file and 20,000-file Free limits |
-| Wrangler auth | **BLOCKED** | `wrangler whoami` → "You are not authenticated" |
-| Public URL | **NOT VERIFIED** | none exists; `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` are not present in the environment |
+| Public URL | PASS | `https://ultralob.pages.dev` — 200 `text/html`, WASM 200 `application/wasm` |
 
-To finish, set `CLOUDFLARE_API_TOKEN` (Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID` in the project secret
-store, then run `npx wrangler pages deploy web/dist --project-name=ultralob` and repeat this matrix
-against the returned `*.pages.dev` URL in a clean profile.
+Deploys run from CI, not from this workspace: `.github/workflows/deploy.yml` holds the Cloudflare
+credentials as repository secrets. A manual publish is `npx wrangler pages deploy web/dist
+--project-name=ultralob` with those two secrets in the environment.

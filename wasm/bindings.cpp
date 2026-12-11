@@ -166,7 +166,11 @@ int ul_submit_limit(int side, int price_ticks, int qty) {
   event.qty = qty < 0 ? 0 : static_cast<Qty>(qty);
   event.order_id = id;
   const ProcessOutcome outcome = submit(event);
-  if (outcome.status != ProcessStatus::Ok) return 0;
+  if (outcome.status != ProcessStatus::Ok) {
+    // A rejected submit has no order; never hand back the previous one's id.
+    g_last_order_id = 0;
+    return 0;
+  }
   g_last_order_id = id;
   return static_cast<int>(id);
 }
@@ -181,7 +185,10 @@ int ul_submit_market(int side, int qty) {
   event.qty = qty < 0 ? 0 : static_cast<Qty>(qty);
   event.order_id = id;
   const ProcessOutcome outcome = submit(event);
-  if (outcome.status != ProcessStatus::Ok) return 0;
+  if (outcome.status != ProcessStatus::Ok) {
+    g_last_order_id = 0;
+    return 0;
+  }
   g_last_order_id = id;
   return static_cast<int>(id);
 }

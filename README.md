@@ -14,6 +14,26 @@ engine compiled to WebAssembly.
 
 ---
 
+## Why this is not another order-book repo
+
+Many matching-engine projects publish a benchmark table and ask you to trust it. Here the claim and
+the thing that proves it ship together: the console in your browser runs the same C++ engine that
+the tests and benchmarks run, and every screen shows numbers the engine just produced.
+
+That makes it useful for three jobs:
+
+1. **Learning exchange mechanics by doing them.** IOC, modify priority, gap handling, snapshot
+   recovery and duplicate suppression are executable rules with checksums, not bullet points.
+2. **A regression oracle for book logic.** A reference implementation plus a canonical CRC64 walk
+   means two implementations can be compared on one generated stream — the C++/Python parity test
+   and the A/B baseline harness both work this way.
+3. **An honest performance reference.** The naive baseline (`std::map` + `std::list`), the
+   allocation tracker and the documented caveats are in the repository, so a ratio can be checked
+   instead of believed.
+
+What it is not: a production venue, a broker connection, or a market-data gateway. There is no real
+feed, no account, and no order ever leaves the page.
+
 ## What is here
 
 | Area | What it does |
@@ -46,8 +66,9 @@ absolute values across sessions.
 
 Correctness and reliability evidence in the same report:
 
-- **59/59** GoogleTest cases across 12 suites (matching, book invariants, limits, determinism,
+- **64/64** GoogleTest cases across 12 suites (matching, book invariants, limits, determinism,
   snapshot restore, sequence gaps, backpressure, chaos, memory, pool, id index, WASM ABI).
+  `reports/summary.md` is the 2026-11-23 capture at 59 tests, before the feed and worker tests.
 - **6/6** fault-injection scenarios pass, each verified by book-state checksum equality.
 - **C++/Python parity**: 5 checkpoints × 5 levels per side and 35,862 trades agree between the C++
   engine and an independent Python reference book over a 50,000-event stream.
@@ -185,6 +206,10 @@ bash scripts/run_benchmarks.sh              # measurements + reports/
 
 ## Deployment
 
+**Live: <https://ultralob.pages.dev>** — Cloudflare Pages, published from `main` by
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The host currently serves the
+release built from `a80d404`; the feed and console work on this branch is not published yet.
+
 The console is a static bundle: no server, no database, no environment variables at runtime.
 `web/dist` (≈1.4 MB, including the ≈56 KB `wasm/ultralob.wasm`) is the whole artefact.
 
@@ -209,7 +234,7 @@ Any static host works (Netlify, S3 + CloudFront, nginx). Requirements:
 ### Release checklist
 
 1. `cd web && npm ci && npm run build` — must print `tsc --noEmit` clean and `built in …`.
-2. `make -j2 test` — 59/59 must pass; `bash scripts/run_baseline_comparison.sh` — `correctness: PASS`.
+2. `make -j2 test` — 64/64 must pass; `bash scripts/run_baseline_comparison.sh` — `correctness: PASS`.
 3. Cloudflare credentials live only in repository secrets (`CLOUDFLARE_API_TOKEN` with *Cloudflare
    Pages: Edit*, `CLOUDFLARE_ACCOUNT_ID`) or in the local environment for a manual `wrangler` run —
    never in the repository, the bundle or a commit.
@@ -231,9 +256,11 @@ UltraLOB uses 6 files totalling ≈1.4 MB and the largest file is 407 KB, so it 
 A `wrangler pages deploy` upload is not a CI build and does not consume the 500-build allowance.
 No custom domain is required: the free `*.pages.dev` hostname is the public URL.
 
-Deployment status is recorded in [`reports/final_verification.md`](reports/final_verification.md) and
-[`docs/verification.md`](docs/verification.md); the public URL will be added here once Cloudflare
-returns a deployment id and the deployed pages have been re-verified in a browser.
+The public host answers 200 for `/` (`text/html`) and `/wasm/ultralob.wasm`
+(`application/wasm`) — checked 2026-12-11. The six-page matrix in
+[`docs/verification.md`](docs/verification.md) was run against the local release candidate, not
+against the public host. [`reports/final_verification.md`](reports/final_verification.md) keeps the
+dated pre-deployment record.
 
 ### Browser verification screenshots
 

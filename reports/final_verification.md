@@ -139,6 +139,11 @@ To publish: run `cd web && npm ci && npm run build`, then
 `main` and let `.github/workflows/deploy.yml` do it), then re-run the six-page matrix above against
 the returned URL. Only then tag `v1.0.0`.
 
+**Update 2026-12-11:** the production deployment now exists at <https://ultralob.pages.dev>,
+published from `main` by `.github/workflows/deploy.yml` (the page and WASM asset both answer 200).
+Section 5 above records the state before that deployment; the matrix in sections 1–4 was run
+locally and has not been repeated against the public host.
+
 ## 6. Known limitations
 
 - No public deployment was performed or verified (see above).

@@ -188,7 +188,8 @@ export class UltralobEngine {
       trades: u(1),
       rejected: u(2),
       activeOrders: u(3),
-      crc64: String(u(4)),
+      // CRC64 exceeds 2^53; read the BigInt directly or the digits are rounded.
+      crc64: this.wasm.HEAPU64[this.u64Ptr + 4].toString(),
       elapsedNs: u(5),
       p50: u(6),
       p99: u(7),

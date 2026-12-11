@@ -13,6 +13,7 @@
 #include <string>
 
 #include "ultralob/config.hpp"
+#include "ultralob/matching_engine.hpp"
 
 extern "C" {
 void ul_init(unsigned seed);
@@ -254,4 +255,19 @@ TEST(WasBindings, ChaosJsonIsParseableShape) {
   }
   EXPECT_TRUE(balanced);
   EXPECT_EQ(depth, 0);
+}
+
+// Regression: a rejected submit left g_last_order_id at the previous order, so
+// the console re-tracked that order with the rejected ticket's details.
+TEST(WasBindings, RejectedSubmitClearsLastOrderId) {
+  ul_init(1);
+  ASSERT_GT(ul_submit_limit(0, 10'000, 25), 0);
+  ASSERT_GT(ul_last_order_id(), 0u);
+
+  EXPECT_EQ(ul_submit_limit(0, 10'000, 0), 0);  // qty 0 -> InvalidQuantity
+  EXPECT_EQ(ul_last_reject(), static_cast<int>(ultralob::RejectReason::InvalidQuantity));
+  EXPECT_EQ(ul_last_order_id(), 0u);
+
+  EXPECT_EQ(ul_submit_market(0, 0), 0);
+  EXPECT_EQ(ul_last_order_id(), 0u);
 }
