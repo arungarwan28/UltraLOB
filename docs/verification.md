@@ -62,8 +62,9 @@ Checked against the real `web/dist` after `npm run build` (exit 0, 9.29 s, `tsc 
 | --- | --- | --- |
 | Bundle complete | PASS | 6 files: `index.html`, `_headers`, `assets/index-*.js`, `assets/index-*.css`, `assets/engine.worker-*.js`, `wasm/ultralob.wasm` |
 | WASM artefact | PASS | `wasm/ultralob.wasm` = 55,398 B, md5 `56df05c27af4f6887d146f40c1018ca4`, identical to `web/public` |
+| Live WASM bytes | PASS | `https://ultralob.pages.dev/wasm/ultralob.wasm` md5 `56df05c27af4f6887d146f40c1018ca4` = the committed file, because the deploy workflow pins Emscripten 7.0.1 |
 | MIME configuration | PASS | `web/public/_headers` → `/wasm/*` `Content-Type: application/wasm`; copied into `dist/_headers` |
-| Worker chunk emitted | PASS | `index-Tkx4oywC.js` references `assets/engine.worker-DTvSzdUb.js`, which serves 200 |
+| Worker chunk emitted | PASS | `index-DpNNQVY3.js` references `assets/engine.worker-DTvSzdUb.js`, which serves 200 |
 | Assets resolve | PASS | every `/assets/…` referenced by `index.html` returns 200 from a static server |
 | No secrets in bundle | PASS | no `CLOUDFLARE_*`, token or key material in `dist` |
 | Bundle size | PASS | 1.4 MB total, ≈407 KB gzipped JS — inside the 25 MiB per-file and 20,000-file Free limits |
