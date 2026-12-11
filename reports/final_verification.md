@@ -1,7 +1,8 @@
 # UltraLOB — final verification and release report
 
-Generated 2026-11-23 from real runs on the build machine (AMD EPYC 7003, 2 logical cores,
-Ubuntu 24.04.5, GCC 13.3.0, Emscripten `latest`, Node 20, Chromium via Playwright).
+Re-dated 2026-12-11 from the live production deployment plus the runs quoted below. Build machine:
+AMD EPYC 7003, 2 logical cores, Ubuntu 24.04.5, GCC 13.3.0, Emscripten 7.0.1 (pinned in
+`.github/workflows/deploy.yml`), Node 20, Chromium via Playwright.
 
 Every row below is either **PASS** (executed and observed), **FAIL** (executed and failed) or
 **NOT VERIFIED** (could not be executed here; the reason is stated). Nothing is inferred.
@@ -17,24 +18,26 @@ bundle in `web/dist`. Viewports: 1440×900 desktop and 390×844 mobile.
 | --- | --- | :---: | --- | :---: | :---: | :---: | :---: |
 | 01 | Live Trading Terminal | yes | seed book, reset, buy/sell, limit/market, price, quantity, quick qty 10/25/50/100, submit, ladder click-to-quote | yes — resting/executions/events come from `ul_*` calls | no errors, no 4xx/5xx | no horizontal overflow, header wraps | **PASS** |
 | 02 | Order Book Visualizer | yes | impact-probe size, buy/sell probe, execute probe, refresh | yes — depth, imbalance, fills and average price from the engine | no errors | no overflow | **PASS** |
-| 03 | Performance Explorer | yes | workload ×3, event count ×4, seed, run benchmark | yes — measured inside the WASM worker (1.51 M msg/s at 100 k) | no errors | no overflow | **PASS** |
+| 03 | Performance Explorer | yes | workload ×3, event count ×4, seed, run benchmark | yes — measured inside the WASM worker (1.38 M msg/s at 1 M, 723.70 ms) | no errors | no overflow | **PASS** |
 | 04 | Deterministic Replay Lab | yes | events, seed, workload ×3, gap policy ×3, load, step 1/100/1k, finish, compare checksums | yes — 20,000/20,000 applied, 14,200 executions, live CRC == reference CRC | no errors | no overflow | **PASS** |
 | 05 | Reliability / Chaos Lab | yes | run all (auto-runs on mount) | yes — 6/6 scenarios, counters and CRCs from `chaos_report` | no errors | no overflow | **PASS** |
 | 06 | Architecture Explorer | yes | static content, 9-step request path, truthfulness policy | n/a (explanatory) — live header counters still come from the engine | no errors | no overflow | **PASS** |
 
 Navigation between all six pages was exercised in both directions, including a full page reload on
-`#/reliability` (hash routing) — the page re-mounts and re-runs its scenario set.
+`/reliability` and `/performance` — the path deep link opens its own page, and the hash form
+(`#/reliability`) still works.
 
-Evidence screenshots: `artifacts/verify-01-terminal-desktop.png` … `verify-08-mobile-book.png`.
+Evidence screenshots: `artifacts/verify-01-terminal-desktop.png` … `verify-07-mobile-terminal.png`.
+They are full-page captures of the live site at 1440×900, plus the terminal at 390×844.
 
-Observed values worth recording (all produced by the WASM build):
+Observed values worth recording (all produced by the WASM build on the live host):
 
-- Terminal after "seed book": best bid 99.99 / best ask 100.01, 13–20 resting orders, 0 rejects;
-  a crossing limit produced executions and the ladder quote persisted across a side switch.
-- Order book probe of 250 lots: filled 250 at average 100.14, +0.03 vs touch.
-- Performance, 100 k balanced: 1.51 M msg/s end-to-end, p50 and p99 `< 1 µs` (browser timer
-  resolution), p99.9 65.6 µs. 1 M balanced: 1.31 M msg/s in 761 ms, 743,317 trades,
-  CRC64 15894895422671397000.
+- Terminal: best bid 187.36 / best ask 187.37, 2,320 resting orders, 757 executions, 0 rejects;
+  the ladder, working-order panel and trade tape are populated by the running feed.
+- Order book: 18-level ladder, bid/ask imbalance 59.1%, depth chart and impact probe (250 lots).
+- Performance, 1 M balanced: 723.70 ms, 1.38 M msg/s end-to-end, 743,317 trades, 61,125 rejects
+  (6.11%), p50 and p99 `< 1 µs` (browser timer resolution), p99.9 65.6 µs, final
+  CRC64 15894895422671397842.
 - Replay: 20,000 events, 14,200 executions, 0 gaps, live and independent reference run both
   CRC64 10344118183512226336.
 - Reliability: 6/6 PASS — sequence gap (halted, book unchanged), duplicate event (applied once,
@@ -97,9 +100,8 @@ preemption on a shared 2-vCPU runner; they are reported, not trimmed.
 
 | | Native Linux | Browser (WASM) |
 | --- | --- | --- |
-| GoogleTest | 59/59 in 12 suites — PASS | not run as a suite; validated through the ABI test and the console |
-| Throughput, balanced 1 M | 3.90 M msg/s (median of 3) | 1.31 M msg/s (single run, 1 M) |
-| Throughput, balanced 100 k | — | 1.51 M msg/s |
+| GoogleTest | 67/67 — PASS (CI on the deployed commit) | not run as a suite; validated through the ABI test and the console |
+| Throughput, balanced 1 M | 3.90 M msg/s (median of 3) | 1.24–1.38 M msg/s (live runs, 724–882 ms of 1 M) |
 | p99 | 521 ns | `< 1 µs` (timer resolution) |
 | p99.9 | 1.03 µs | 65.6 µs |
 | Heap allocations in loop | 0 | not instrumented (Emscripten allocator) |
@@ -111,42 +113,28 @@ from the Performance screen's own clock inside the worker.
 
 ## 5. Deployment
 
-**BLOCKED — no credentials in this environment.** `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
-are absent from the environment, `npx wrangler whoami` answers "You are not authenticated", the git
-repository has **no remote** (0 remotes) and no version tag. No public URL exists and none is claimed.
-`api.cloudflare.com` is reachable from this sandbox (it answers 403 *missing auth header*, not a
-network block), so the only missing ingredient is the token pair. Cloudflare Pages Free needs no card
-and no domain: the `*.pages.dev` hostname would be the public URL.
+**VERIFIED 2026-12-11 — live at <https://ultralob.pages.dev>**, published from `main` by
+`.github/workflows/deploy.yml`; `ci` and `deploy` are green on the deployed commit.
 
-What was verified instead, against the real production bundle (`web/dist`) served over HTTP:
+The workflow installs Emscripten 7.0.1 (pinned, no longer `latest`), so the WASM it builds is
+byte-identical to the committed artifact:
 
-- `npm run build` — PASS (typecheck + bundle, 1.4 MB total, ≈407 KB gzipped JS).
-- Asset contract — `/` 200 `text/html`, `/wasm/ultralob.wasm` 200 `application/wasm`,
-  worker chunk 200 `text/javascript`; no 4xx/5xx for any request during the session.
-- Fresh session: engine boots, "seed book" produces 44 resting orders from the real WASM build.
-- Deep link + refresh on `#/reliability` re-mounts and reports 6/6 PASSING.
-- Hash routing means refresh works without SPA rewrite rules.
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Live WASM bytes | PASS | `/wasm/ultralob.wasm` = 55,398 B, md5 `56df05c27af4f6887d146f40c1018ca4` = `web/public/wasm/ultralob.wasm` |
+| WASM content type | PASS | `content-type: application/wasm` |
+| Bundle | PASS | `assets/index-DpNNQVY3.js`, `assets/index-CljOh2oH.css`, `assets/engine.worker-DTvSzdUb.js` — all 200 |
+| Routes | PASS | `/`, `/book`, `/performance`, `/replay`, `/reliability`, `/architecture` answer 200; a path deep link opens its page |
+| Live benchmark | PASS | 1 M balanced in 723.70 ms: 743,317 trades, 61,125 rejects (6.11%), CRC64 `15894895422671397842` — identical to the native harness for the same seed and workload |
+| Console | PASS | Chromium session on the public host: no errors, no warnings |
 
-Pre-flight checked on the built bundle: 6 files, `wasm/ultralob.wasm` 54,810 B
-(md5 `3dee8f4d14db21ba17937535d01bc31c`, byte-identical to `web/public`), `dist/_headers` pinning
-`application/wasm`, `assets/engine.worker-B72_JMnr.js` referenced by `index-BpQNRdRc.js`, all
-`/assets/*` returning 200, and no credential-like string anywhere in `dist`. The deploy workflow now
-asserts the same set (plus the 20,000-file cap) before it publishes, and is gated to pushes on `main`
-with a single-concurrency `pages-production` group.
-
-To publish: run `cd web && npm ci && npm run build`, then
-`npx wrangler pages deploy web/dist --project-name=ultralob` with those two secrets (or push to
-`main` and let `.github/workflows/deploy.yml` do it), then re-run the six-page matrix above against
-the returned URL. Only then tag `v1.0.0`.
-
-**Update 2026-12-11:** the production deployment now exists at <https://ultralob.pages.dev>,
-published from `main` by `.github/workflows/deploy.yml` (the page and WASM asset both answer 200).
-Section 5 above records the state before that deployment; the matrix in sections 1–4 was run
-locally and has not been repeated against the public host.
+The earlier state of this section (no remote, no credentials, deployment blocked) is kept in git
+history at the 2026-11-23 revision of this file.
 
 ## 6. Known limitations
 
-- No public deployment was performed or verified (see above).
+- The live/committed byte match depends on the pinned Emscripten 7.0.1; another version builds
+  working code with different bytes.
 - WASM timings use `performance.now()`, which is clamped; p50/p99 below ~1 µs cannot be resolved.
 - Native numbers come from a shared 2-vCPU runner without pinning; run-to-run throughput varies by
   ~25%, so ratios within one session are meaningful and absolute values across sessions are not.
@@ -159,11 +147,9 @@ locally and has not been repeated against the public host.
 
 ## 7. Prioritised follow-ups
 
-1. Deploy to Cloudflare Pages with the documented secrets and re-run the browser matrix against the
-   public HTTPS URL in a clean profile.
+1. Add a Playwright smoke suite (six pages, worker boot, replay comparison) to CI so the manual
+   matrix cannot regress silently.
 2. Add `perf_event_open`-based cache counters on a pinned host for cache-behaviour claims.
 3. Instrument allocations in WASM (`emscripten` allocator hooks) so browser runs can report them.
-4. Add a Playwright smoke suite (six pages, worker boot, replay comparison) to CI so the manual
-   matrix cannot regress silently.
-5. Split the ECharts bundle (≈400 KB gzipped total) or lazy-load the Performance/Book charts.
-6. Extend responsive checks to 768 px and landscape and add a touch-target audit.
+4. Split the ECharts bundle (≈400 KB gzipped total) or lazy-load the Performance/Book charts.
+5. Extend responsive checks to 768 px and landscape and add a touch-target audit.
